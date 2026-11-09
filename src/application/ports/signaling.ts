@@ -29,6 +29,13 @@ export interface VideoFramePayload {
   timestamp: number;
 }
 
+export interface MessageAckPayload {
+  messageIds: string[];
+  status: 'delivered' | 'read';
+  senderDeviceId: string;
+  timestamp: number;
+}
+
 /**
  * Port for the ephemeral blind relay and real-time signaling channel (Supabase Realtime).
  * Adheres to ADR 0002, ADR 0005, and CONTEXT.md.
@@ -42,11 +49,13 @@ export interface ISignalingPort {
   sendPeerGaze(isViewing: boolean): Promise<void>;
   sendCallSignal(signal: CallSignalPayload): Promise<void>;
   sendVideoFrame(payload: VideoFramePayload): Promise<void>;
+  sendMessageAck(ack: MessageAckPayload): Promise<void>;
 
   onEnvelopeReceived(callback: (envelope: CiphertextEnvelope) => void): () => void;
   onLocationReceived(callback: (payload: LocationTelemetryPayload) => void): () => void;
   onPeerGazeReceived(callback: (isViewing: boolean) => void): () => void;
   onCallSignalReceived(callback: (signal: CallSignalPayload) => void): () => void;
   onVideoFrameReceived(callback: (payload: VideoFramePayload) => void): () => void;
+  onMessageAckReceived(callback: (ack: MessageAckPayload) => void): () => void;
 }
 

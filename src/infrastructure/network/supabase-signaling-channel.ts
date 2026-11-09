@@ -4,6 +4,7 @@ import {
   LocationTelemetryPayload,
   CallSignalPayload,
   VideoFramePayload,
+  MessageAckPayload,
 } from '../../application/ports/signaling';
 import { CiphertextEnvelope } from '../../domain/messaging/ciphertext-envelope';
 
@@ -29,6 +30,7 @@ export class SupabaseSignalingChannel implements ISignalingPort {
   private peerGazeListeners: Set<(isViewing: boolean) => void> = new Set();
   private callSignalListeners: Set<(signal: CallSignalPayload) => void> = new Set();
   private videoFrameListeners: Set<(payload: VideoFramePayload) => void> = new Set();
+  private ackListeners: Set<(ack: MessageAckPayload) => void> = new Set();
 
   constructor(config?: SupabaseSignalingConfig) {
     if (config?.supabaseClient) {
@@ -114,6 +116,9 @@ export class SupabaseSignalingChannel implements ISignalingPort {
       })
       .on('broadcast', { event: 'video_frame' }, ({ payload }) => {
         this.videoFrameListeners.forEach((listener) => listener(payload));
+      })
+      .on('broadcast', { event: 'message_ack' }, ({ payload }) => {
+        this.ackListeners.forEach((listener) => listener(payload));
       });
 
     channel.subscribe((status) => {
@@ -229,6 +234,25 @@ export class SupabaseSignalingChannel implements ISignalingPort {
   public onVideoFrameReceived(callback: (payload: VideoFramePayload) => void): () => void {
     this.videoFrameListeners.add(callback);
     return () => this.videoFrameListeners.delete(callback);
+  }
+
+  /**
+   * Broadcasts a delivery or read status acknowledgment for message(s).
+   */
+  public async sendMessageAck(ack: MessageAckPayload): Promise<void> {
+    if (!this.currentChannel) return;
+    await this.currentChannel.send({
+      type: 'broadcast',
+      event: 'message_ack',
+      payload: ack,
+    });
+  }
+
+  public onMessageAckReceived(
+    callback: (ack: MessageAckPayload) => void
+  ): () => void {
+    this.ackListeners.add(callback);
+    return () => this.ackListeners.delete(callback);
   }
 
   /**

@@ -86,7 +86,9 @@ export class DatabaseClient {
         ratchet_public_key TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
         delivery_status TEXT NOT NULL DEFAULT 'pending',
-        direction TEXT NOT NULL
+        direction TEXT NOT NULL,
+        is_read INTEGER NOT NULL DEFAULT 0,
+        read_at INTEGER
       );
 
       CREATE TABLE IF NOT EXISTS places (
@@ -109,6 +111,18 @@ export class DatabaseClient {
 
     try {
       this.executor.exec("ALTER TABLE places ADD COLUMN icon TEXT DEFAULT 'location'");
+    } catch {
+      // Column already exists
+    }
+
+    try {
+      this.executor.exec("ALTER TABLE messages ADD COLUMN is_read INTEGER NOT NULL DEFAULT 0");
+    } catch {
+      // Column already exists
+    }
+
+    try {
+      this.executor.exec("ALTER TABLE messages ADD COLUMN read_at INTEGER");
     } catch {
       // Column already exists
     }

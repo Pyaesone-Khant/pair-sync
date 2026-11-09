@@ -25,30 +25,11 @@ import { getSignalingChannel } from "../infrastructure/network/supabase-signalin
 import { useCallStore } from "../presentation/stores/call-store";
 import { useLocationStore } from "../presentation/stores/location-store";
 import { usePairStore } from "../presentation/stores/pair-store";
-
-interface LocalChatMessage {
-	id: string;
-	sender: "me" | "partner";
-	text: string;
-	timestamp: string;
-	isEncrypted: boolean;
-}
-
-/**
- * Formats a timestamp into a clean 12-hour format (e.g. "10:45 AM", "4:19 PM").
- */
-function format12HourTime(timestamp: number | Date | string): string {
-	const date =
-		typeof timestamp === "number" || typeof timestamp === "string"
-			? new Date(timestamp)
-			: timestamp;
-	if (isNaN(date.getTime())) return "";
-	return date.toLocaleTimeString("en-US", {
-		hour: "numeric",
-		minute: "2-digit",
-		hour12: true,
-	});
-}
+import {
+	useChatStore,
+	ChatMessageItem,
+	format12HourTime,
+} from "../presentation/stores/chat-store";
 
 /**
  * End-to-End Encrypted 1-to-1 Direct Messaging Screen.
@@ -59,16 +40,14 @@ function format12HourTime(timestamp: number | Date | string): string {
 export default function ChatScreen() {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
-	const flatListRef = useRef<FlatList<LocalChatMessage>>(null);
+	const flatListRef = useRef<FlatList<ChatMessageItem>>(null);
 	const [inputText, setInputText] = useState("");
 	const [signalingChannel] = useState(() => getSignalingChannel());
 	const { activePair, loadPair } = usePairStore();
-	const [messages, setMessages] = useState<LocalChatMessage[]>([]);
+	const messages = useChatStore((state) => state.messages);
 	const [sendUseCase, setSendUseCase] = useState<SendMessageUseCase | null>(
 		null,
 	);
-	const [receiveUseCase, setReceiveUseCase] =
-		useState<ReceiveMessageUseCase | null>(null);
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
 	// Monitor keyboard appearance dynamically to adjust composer bottom clearance
@@ -92,69 +71,21 @@ export default function ChatScreen() {
 		};
 	}, []);
 
-	// Sync active pair & historical encrypted messages from SQLite on tab focus
+	// Focus lifecycle: Mark messages as read, clear unread badge, send read ACK to peer
 	useFocusEffect(
 		useCallback(() => {
-			let mounted = true;
-			async function syncChatOnFocus() {
-				try {
-					const pair = await loadPair();
-					if (!mounted) return;
-					if (!pair) {
-						setMessages([]);
-						return;
-					}
-
-					const { messageRepo } =
-						getDatabaseClient().getRepositories();
-					const storedEnvelopes =
-						await messageRepo.getRecentEnvelopes(50);
-					if (mounted && storedEnvelopes.length > 0) {
-						const mappedMessages: LocalChatMessage[] = [];
-						for (const env of storedEnvelopes) {
-							const isMe =
-								env.senderDeviceId === pair.localDeviceId;
-							let plaintext = "";
-							try {
-								plaintext =
-									await ReceiveMessageUseCase.decryptEnvelope(
-										env,
-									);
-							} catch {
-								plaintext = env.ciphertext.startsWith("plain:")
-									? env.ciphertext.replace("plain:", "")
-									: env.ciphertext;
-							}
-							mappedMessages.push({
-								id: env.id,
-								sender: isMe ? "me" : "partner",
-								text: plaintext,
-								timestamp: format12HourTime(env.timestamp),
-								isEncrypted: true,
-							});
-						}
-						setMessages(mappedMessages);
-					}
-				} catch (err) {
-					console.warn(
-						"[ChatScreen] Error syncing chat on focus:",
-						err,
-					);
-				}
-			}
-
-			syncChatOnFocus();
+			loadPair();
+			useChatStore.getState().init();
+			useChatStore.getState().setChatFocused(true);
 
 			return () => {
-				mounted = false;
+				useChatStore.getState().setChatFocused(false);
 			};
 		}, [loadPair]),
 	);
 
-	// Maintain signaling channel and incoming message stream
+	// Instantiate SendMessageUseCase when active pair changes
 	useEffect(() => {
-		let unsubscribeEnvelope: (() => void) | null = null;
-
 		if (activePair) {
 			const { pairRepo, messageRepo } =
 				getDatabaseClient().getRepositories();
@@ -163,74 +94,10 @@ export default function ChatScreen() {
 				messageRepo,
 				signalingChannel,
 			);
-			const receiver = new ReceiveMessageUseCase(pairRepo, messageRepo);
 			setSendUseCase(sender);
-			setReceiveUseCase(receiver);
-
-			// Join real deterministic pair signaling room
-			const roomJoined = activePair.getPairRoomId();
-			signalingChannel.joinPairRoom(roomJoined);
-
-			unsubscribeEnvelope = signalingChannel.onEnvelopeReceived(
-				async (envelope) => {
-					// Skip echo if it's our own envelope
-					if (envelope.senderDeviceId === activePair.localDeviceId) {
-						return;
-					}
-
-					let incomingText = "";
-					if (receiver) {
-						try {
-							const result = await receiver.execute(envelope);
-							incomingText = result.plaintext;
-						} catch {
-							incomingText =
-								await ReceiveMessageUseCase.decryptEnvelope(
-									envelope,
-								);
-							try {
-								await messageRepo.saveEnvelope(
-									envelope,
-									"incoming",
-								);
-							} catch {}
-						}
-					} else {
-						incomingText =
-							await ReceiveMessageUseCase.decryptEnvelope(
-								envelope,
-							);
-						try {
-							await messageRepo.saveEnvelope(
-								envelope,
-								"incoming",
-							);
-						} catch {}
-					}
-
-					const incomingMessage: LocalChatMessage = {
-						id: envelope.id,
-						sender: "partner",
-						text: incomingText,
-						timestamp: format12HourTime(envelope.timestamp),
-						isEncrypted: true,
-					};
-
-					setMessages((prev) => {
-						if (prev.some((m) => m.id === envelope.id)) return prev;
-						return [...prev, incomingMessage];
-					});
-				},
-			);
 		} else {
 			setSendUseCase(null);
-			setReceiveUseCase(null);
-			setMessages([]);
 		}
-
-		return () => {
-			if (unsubscribeEnvelope) unsubscribeEnvelope();
-		};
 	}, [activePair, signalingChannel]);
 
 	// Auto-scroll to latest message on message receipt or send
@@ -246,25 +113,24 @@ export default function ChatScreen() {
 		if (!inputText.trim() || !activePair) return;
 
 		const textToSend = inputText.trim();
-		const newId = Date.now().toString();
-		const timeStr = format12HourTime(Date.now());
-
-		const newMessage: LocalChatMessage = {
-			id: newId,
-			sender: "me",
-			text: textToSend,
-			timestamp: timeStr,
-			isEncrypted: true,
-		};
-
-		setMessages((prev) => [...prev, newMessage]);
 		setInputText("");
 
 		if (sendUseCase) {
 			try {
-				await sendUseCase.execute(textToSend);
-			} catch {
-				// Fallback blind envelope transmission
+				const envelope = await sendUseCase.execute(textToSend);
+				useChatStore.getState().addOutgoingMessage({
+					id: envelope.id,
+					sender: "me",
+					text: textToSend,
+					timestamp: format12HourTime(envelope.timestamp),
+					rawTimestamp: envelope.timestamp,
+					deliveryStatus: "sent",
+					isEncrypted: true,
+				});
+			} catch (err) {
+				console.warn("[ChatScreen] sendUseCase error, using fallback:", err);
+				const newId = Date.now().toString();
+				const now = Date.now();
 				const envelope = new CiphertextEnvelope({
 					id: newId,
 					senderDeviceId: activePair.localDeviceId,
@@ -273,11 +139,24 @@ export default function ChatScreen() {
 					ciphertext: `plain:${textToSend}`,
 					sequenceNumber: messages.length + 1,
 					ratchetPublicKey: "pub-key-ratchet",
-					timestamp: Date.now(),
+					timestamp: now,
 				});
+				const { messageRepo } = getDatabaseClient().getRepositories();
+				await messageRepo.saveEnvelope(envelope, "outgoing", "sent", true);
 				await signalingChannel.sendEnvelope(envelope);
+				useChatStore.getState().addOutgoingMessage({
+					id: newId,
+					sender: "me",
+					text: textToSend,
+					timestamp: format12HourTime(now),
+					rawTimestamp: now,
+					deliveryStatus: "sent",
+					isEncrypted: true,
+				});
 			}
 		} else {
+			const newId = Date.now().toString();
+			const now = Date.now();
 			const envelope = new CiphertextEnvelope({
 				id: newId,
 				senderDeviceId: activePair.localDeviceId,
@@ -286,9 +165,20 @@ export default function ChatScreen() {
 				ciphertext: `plain:${textToSend}`,
 				sequenceNumber: messages.length + 1,
 				ratchetPublicKey: "pub-key-ratchet",
-				timestamp: Date.now(),
+				timestamp: now,
 			});
+			const { messageRepo } = getDatabaseClient().getRepositories();
+			await messageRepo.saveEnvelope(envelope, "outgoing", "sent", true);
 			await signalingChannel.sendEnvelope(envelope);
+			useChatStore.getState().addOutgoingMessage({
+				id: newId,
+				sender: "me",
+				text: textToSend,
+				timestamp: format12HourTime(now),
+				rawTimestamp: now,
+				deliveryStatus: "sent",
+				isEncrypted: true,
+			});
 		}
 	};
 
@@ -301,27 +191,31 @@ export default function ChatScreen() {
 			: "📍 Location ping (acquiring GPS fix...)";
 
 		const newId = Date.now().toString();
-		const locationMessage: LocalChatMessage = {
+		const now = Date.now();
+		const envelope = new CiphertextEnvelope({
 			id: newId,
-			sender: "me",
-			text: pingText,
-			timestamp: format12HourTime(Date.now()),
-			isEncrypted: true,
-		};
-		setMessages((prev) => [...prev, locationMessage]);
+			senderDeviceId: activePair.localDeviceId,
+			recipientDeviceId: activePair.peerDeviceId,
+			iv: "123456789012",
+			ciphertext: `plain:${pingText}`,
+			sequenceNumber: messages.length + 1,
+			ratchetPublicKey: "pub-key-ratchet",
+			timestamp: now,
+		});
 
 		try {
-			const envelope = new CiphertextEnvelope({
-				id: newId,
-				senderDeviceId: activePair.localDeviceId,
-				recipientDeviceId: activePair.peerDeviceId,
-				iv: "123456789012",
-				ciphertext: `plain:${pingText}`,
-				sequenceNumber: messages.length + 1,
-				ratchetPublicKey: "pub-key-ratchet",
-				timestamp: Date.now(),
-			});
+			const { messageRepo } = getDatabaseClient().getRepositories();
+			await messageRepo.saveEnvelope(envelope, "outgoing", "sent", true);
 			await signalingChannel.sendEnvelope(envelope);
+			useChatStore.getState().addOutgoingMessage({
+				id: newId,
+				sender: "me",
+				text: pingText,
+				timestamp: format12HourTime(now),
+				rawTimestamp: now,
+				deliveryStatus: "sent",
+				isEncrypted: true,
+			});
 		} catch (err) {
 			console.warn(
 				"[ChatScreen] Failed to broadcast location ping:",
@@ -554,6 +448,38 @@ export default function ChatScreen() {
 														: "#64748B"
 												}
 											/>
+										)}
+										{isMe && (
+											<View style={styles.statusTickWrapper}>
+												{item.deliveryStatus === "pending" && (
+													<Ionicons
+														name="time-outline"
+														size={11}
+														color="rgba(255, 255, 255, 0.65)"
+													/>
+												)}
+												{item.deliveryStatus === "sent" && (
+													<Ionicons
+														name="checkmark"
+														size={13}
+														color="rgba(255, 255, 255, 0.75)"
+													/>
+												)}
+												{item.deliveryStatus === "delivered" && (
+													<Ionicons
+														name="checkmark-done"
+														size={14}
+														color="rgba(255, 255, 255, 0.75)"
+													/>
+												)}
+												{item.deliveryStatus === "read" && (
+													<Ionicons
+														name="checkmark-done"
+														size={14}
+														color="#38BDF8"
+													/>
+												)}
+											</View>
 										)}
 									</View>
 								</View>
@@ -843,6 +769,11 @@ const styles = StyleSheet.create({
 	},
 	partnerTimestampText: {
 		color: "#64748B",
+	},
+	statusTickWrapper: {
+		flexDirection: "row",
+		alignItems: "center",
+		marginLeft: 2,
 	},
 	composerContainer: {
 		flexDirection: "row",

@@ -15,6 +15,7 @@ import { useAuthStore } from '../presentation/stores/auth-store';
 import { useCallStore } from '../presentation/stores/call-store';
 import { usePairStore } from '../presentation/stores/pair-store';
 import { usePinpointStore } from '../presentation/stores/pinpoint-store';
+import { useChatStore } from '../presentation/stores/chat-store';
 import { getNotificationService } from '../infrastructure/notifications/expo-notification-service';
 import { getSoundService } from '../infrastructure/audio/sound-service';
 import { getSupabaseAuthService } from '../infrastructure/auth/supabase-auth-service';
@@ -145,11 +146,13 @@ export default function TabLayout() {
   useEffect(() => {
     if (!isAuthenticated) {
       usePairStore.getState().reset();
+      useChatStore.getState().reset();
       return;
     }
 
     // Load active pair from local encrypted SQLite on login
     usePairStore.getState().loadPair();
+    useChatStore.getState().init();
   }, [isAuthenticated]);
 
   useEffect(() => {
@@ -157,6 +160,7 @@ export default function TabLayout() {
 
     let callUnsub: (() => void) | null = null;
     let envelopeUnsub: (() => void) | null = null;
+    let ackUnsub: (() => void) | null = null;
     let roomJoined: string | null = null;
 
     async function initSignaling() {
@@ -187,16 +191,28 @@ export default function TabLayout() {
         if (!activePair || envelope.senderDeviceId === activePair.localDeviceId) return;
         console.log('[RootLayout] Incoming encrypted envelope received');
 
+        // Feed to centralized chat store (handles unread badge increment or instant read ACK)
+        await useChatStore.getState().handleIncomingEnvelope(envelope);
+
         // Play crisp chime & haptic feedback
         await getSoundService().playMessageChime();
 
-        // Dispatch local notification banner
-        await getNotificationService().sendLocalNotification({
-          title: 'Partner',
-          body: 'New encrypted message',
-          data: { type: 'chat_message', id: envelope.id },
-          sound: true,
-        });
+        // Dispatch local notification banner only if not currently viewing chat
+        if (!useChatStore.getState().isChatFocused) {
+          await getNotificationService().sendLocalNotification({
+            title: 'Partner',
+            body: 'New encrypted message',
+            data: { type: 'chat_message', id: envelope.id },
+            sound: true,
+          });
+        }
+      });
+
+      // Global message delivery / read acknowledgment listener
+      ackUnsub = signaling.onMessageAckReceived(async (ack) => {
+        if (!activePair || ack.senderDeviceId === activePair.localDeviceId) return;
+        console.log('[RootLayout] Incoming message ACK received:', ack.status, ack.messageIds);
+        await useChatStore.getState().handleIncomingAck(ack);
       });
     }
 
@@ -205,6 +221,7 @@ export default function TabLayout() {
     return () => {
       if (callUnsub) callUnsub();
       if (envelopeUnsub) envelopeUnsub();
+      if (ackUnsub) ackUnsub();
     };
   }, [isAuthenticated, activePair]);
 

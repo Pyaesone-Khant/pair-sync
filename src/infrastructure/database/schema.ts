@@ -25,6 +25,8 @@ export const messagesTable = sqliteTable('messages', {
   timestamp: integer('timestamp').notNull(),
   deliveryStatus: text('delivery_status').notNull().default('pending'),
   direction: text('direction').notNull(), // 'incoming' | 'outgoing'
+  isRead: integer('is_read').notNull().default(0),
+  readAt: integer('read_at'),
 });
 
 export const placesTable = sqliteTable('places', {

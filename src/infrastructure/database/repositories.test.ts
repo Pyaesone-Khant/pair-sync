@@ -42,7 +42,9 @@ describe('Local-First SQLite Repositories (ADR 0004 & ADR 0009)', () => {
         ratchet_public_key TEXT NOT NULL,
         timestamp INTEGER NOT NULL,
         delivery_status TEXT NOT NULL,
-        direction TEXT NOT NULL
+        direction TEXT NOT NULL,
+        is_read INTEGER NOT NULL DEFAULT 0,
+        read_at INTEGER
       );
 
       CREATE TABLE places (
@@ -177,6 +179,73 @@ describe('Local-First SQLite Repositories (ADR 0004 & ADR 0009)', () => {
 
       await messageRepo.saveEnvelope(env, 'outgoing');
       await expect(messageRepo.markDelivered('msg-10')).resolves.not.toThrow();
+      expect(await messageRepo.getMessageDeliveryStatus('msg-10')).toBe('delivered');
+    });
+
+    it('tracks unread incoming message count and marks messages as read', async () => {
+      const env1 = new CiphertextEnvelope({
+        id: 'unread-1',
+        senderDeviceId: 'dev-bob',
+        recipientDeviceId: 'dev-alice',
+        iv: 'aXYx',
+        ciphertext: 'Y2lwaGVyMQ==',
+        sequenceNumber: 1,
+        ratchetPublicKey: 'cmF0Y2hldDE=',
+        timestamp: 1000,
+      });
+
+      const env2 = new CiphertextEnvelope({
+        id: 'unread-2',
+        senderDeviceId: 'dev-bob',
+        recipientDeviceId: 'dev-alice',
+        iv: 'aXYy',
+        ciphertext: 'Y2lwaGVyMg==',
+        sequenceNumber: 2,
+        ratchetPublicKey: 'cmF0Y2hldDI=',
+        timestamp: 2000,
+      });
+
+      // Initially zero unread
+      expect(await messageRepo.getUnreadCount()).toBe(0);
+
+      // Save two incoming messages (default isRead = false)
+      await messageRepo.saveEnvelope(env1, 'incoming');
+      await messageRepo.saveEnvelope(env2, 'incoming');
+
+      expect(await messageRepo.getUnreadCount()).toBe(2);
+
+      const stored = await messageRepo.getRecentStoredMessages(10);
+      expect(stored.find((s) => s.envelope.id === 'unread-1')?.isRead).toBe(false);
+
+      // Mark all as read
+      const markedIds = await messageRepo.markAllAsRead();
+      expect(markedIds).toEqual(['unread-1', 'unread-2']);
+      expect(await messageRepo.getUnreadCount()).toBe(0);
+
+      const updated = await messageRepo.getRecentStoredMessages(10);
+      expect(updated.find((s) => s.envelope.id === 'unread-1')?.isRead).toBe(true);
+    });
+
+    it('updates delivery status from sent to delivered to read', async () => {
+      const env = new CiphertextEnvelope({
+        id: 'status-msg',
+        senderDeviceId: 'dev-alice',
+        recipientDeviceId: 'dev-bob',
+        iv: 'aXY=',
+        ciphertext: 'Y2lwaGVy',
+        sequenceNumber: 5,
+        ratchetPublicKey: 'cmF0Y2hldA==',
+        timestamp: 3000,
+      });
+
+      await messageRepo.saveEnvelope(env, 'outgoing', 'sent');
+      expect(await messageRepo.getMessageDeliveryStatus('status-msg')).toBe('sent');
+
+      await messageRepo.updateDeliveryStatus('status-msg', 'delivered');
+      expect(await messageRepo.getMessageDeliveryStatus('status-msg')).toBe('delivered');
+
+      await messageRepo.updateDeliveryStatus('status-msg', 'read');
+      expect(await messageRepo.getMessageDeliveryStatus('status-msg')).toBe('read');
     });
   });
 

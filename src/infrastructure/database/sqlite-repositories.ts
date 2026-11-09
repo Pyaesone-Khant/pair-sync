@@ -2,6 +2,7 @@ import {
   IPairRepository,
   IMessageRepository,
   IPlaceRepository,
+  StoredMessageRecord,
 } from '../../application/ports/repositories';
 import { Pair, PairStatus } from '../../domain/pairing/pair';
 import { Place } from '../../domain/places/place';
@@ -168,12 +169,20 @@ export class SqliteMessageRepository implements IMessageRepository {
 
   public async saveEnvelope(
     envelope: CiphertextEnvelope,
-    direction: 'incoming' | 'outgoing'
+    direction: 'incoming' | 'outgoing',
+    deliveryStatus?: 'pending' | 'sent' | 'delivered' | 'read',
+    isRead?: boolean
   ): Promise<void> {
+    const finalStatus =
+      deliveryStatus ?? (direction === 'incoming' ? 'delivered' : 'sent');
+    const finalIsRead =
+      isRead !== undefined ? (isRead ? 1 : 0) : direction === 'outgoing' ? 1 : 0;
+    const readAt = finalIsRead === 1 ? Date.now() : null;
+
     this.db.run(
       `INSERT OR REPLACE INTO messages
-       (id, sender_device_id, recipient_device_id, iv, ciphertext, sequence_number, ratchet_public_key, timestamp, delivery_status, direction)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, sender_device_id, recipient_device_id, iv, ciphertext, sequence_number, ratchet_public_key, timestamp, delivery_status, direction, is_read, read_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         envelope.id,
         envelope.senderDeviceId,
@@ -183,8 +192,10 @@ export class SqliteMessageRepository implements IMessageRepository {
         envelope.sequenceNumber,
         envelope.ratchetPublicKey,
         envelope.timestamp,
-        'pending',
+        finalStatus,
         direction,
+        finalIsRead,
+        readAt,
       ]
     );
   }
@@ -221,11 +232,114 @@ export class SqliteMessageRepository implements IMessageRepository {
     );
   }
 
+  public async getRecentStoredMessages(
+    limit = 50
+  ): Promise<StoredMessageRecord[]> {
+    interface MessageRow {
+      id: string;
+      sender_device_id: string;
+      recipient_device_id: string;
+      iv: string;
+      ciphertext: string;
+      sequence_number: number;
+      ratchet_public_key: string;
+      timestamp: number;
+      delivery_status: string;
+      direction: string;
+      is_read: number;
+      read_at: number | null;
+    }
+
+    const rows = this.db.all<MessageRow>(
+      'SELECT * FROM messages ORDER BY timestamp ASC LIMIT ?',
+      [limit]
+    );
+
+    return rows.map((r) => ({
+      envelope: new CiphertextEnvelope({
+        id: r.id,
+        senderDeviceId: r.sender_device_id,
+        recipientDeviceId: r.recipient_device_id,
+        iv: r.iv,
+        ciphertext: r.ciphertext,
+        sequenceNumber: r.sequence_number,
+        ratchetPublicKey: r.ratchet_public_key,
+        timestamp: r.timestamp,
+      }),
+      direction: r.direction as 'incoming' | 'outgoing',
+      deliveryStatus:
+        (r.delivery_status as 'pending' | 'sent' | 'delivered' | 'read') ||
+        'sent',
+      isRead: r.is_read === 1,
+      readAt: r.read_at,
+    }));
+  }
+
   public async markDelivered(id: string): Promise<void> {
+    this.db.run(
+      "UPDATE messages SET delivery_status = 'delivered' WHERE id = ? AND delivery_status != 'read'",
+      [id]
+    );
+  }
+
+  public async updateDeliveryStatus(
+    id: string,
+    status: 'pending' | 'sent' | 'delivered' | 'read'
+  ): Promise<void> {
     this.db.run('UPDATE messages SET delivery_status = ? WHERE id = ?', [
-      'delivered',
+      status,
       id,
     ]);
+  }
+
+  public async getUnreadCount(): Promise<number> {
+    interface CountRow {
+      count: number;
+    }
+    const row = this.db.get<CountRow>(
+      "SELECT COUNT(*) as count FROM messages WHERE direction = 'incoming' AND is_read = 0"
+    );
+    return row?.count ?? 0;
+  }
+
+  public async markMessagesAsRead(messageIds: string[]): Promise<void> {
+    if (messageIds.length === 0) return;
+    const now = Date.now();
+    for (const id of messageIds) {
+      this.db.run(
+        'UPDATE messages SET is_read = 1, read_at = ? WHERE id = ?',
+        [now, id]
+      );
+    }
+  }
+
+  public async markAllAsRead(): Promise<string[]> {
+    interface IdRow {
+      id: string;
+    }
+    const rows = this.db.all<IdRow>(
+      "SELECT id FROM messages WHERE direction = 'incoming' AND is_read = 0"
+    );
+    const unreadIds = rows.map((r) => r.id);
+    if (unreadIds.length > 0) {
+      const now = Date.now();
+      this.db.run(
+        "UPDATE messages SET is_read = 1, read_at = ? WHERE direction = 'incoming' AND is_read = 0",
+        [now]
+      );
+    }
+    return unreadIds;
+  }
+
+  public async getMessageDeliveryStatus(id: string): Promise<string | null> {
+    interface StatusRow {
+      delivery_status: string;
+    }
+    const row = this.db.get<StatusRow>(
+      'SELECT delivery_status FROM messages WHERE id = ? LIMIT 1',
+      [id]
+    );
+    return row?.delivery_status ?? null;
   }
 }
 

@@ -7,8 +7,11 @@ import {
   TabListProps,
 } from 'expo-router/ui';
 import { Pressable, View, StyleSheet, Text } from 'react-native';
+import { useChatStore } from '@/presentation/stores/chat-store';
 
 export default function AppTabs() {
+  const unreadCount = useChatStore((state) => state.unreadCount);
+
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
@@ -18,7 +21,9 @@ export default function AppTabs() {
             <TabButton>Radar</TabButton>
           </TabTrigger>
           <TabTrigger name="chat" href="/chat" asChild>
-            <TabButton>Chat</TabButton>
+            <TabButton badge={unreadCount > 0 ? (unreadCount > 99 ? '99+' : String(unreadCount)) : undefined}>
+              Chat
+            </TabButton>
           </TabTrigger>
           <TabTrigger name="places" href="/places" asChild>
             <TabButton>Places</TabButton>
@@ -32,7 +37,7 @@ export default function AppTabs() {
   );
 }
 
-export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps) {
+export function TabButton({ children, isFocused, badge, ...props }: TabTriggerSlotProps & { badge?: string }) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { ref, ...pressableProps } = props as { ref?: unknown; [key: string]: unknown };
   return (
@@ -41,6 +46,11 @@ export function TabButton({ children, isFocused, ...props }: TabTriggerSlotProps
         <Text style={[styles.tabButtonText, isFocused && styles.tabButtonTextSelected]}>
           {children}
         </Text>
+        {badge ? (
+          <View style={styles.webBadge}>
+            <Text style={styles.webBadgeText}>{badge}</Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -116,5 +126,19 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7,
+  },
+  webBadge: {
+    marginLeft: 6,
+    backgroundColor: '#38BDF8',
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  webBadgeText: {
+    color: '#0F172A',
+    fontSize: 10,
+    fontWeight: '700',
   },
 });

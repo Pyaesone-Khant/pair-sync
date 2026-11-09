@@ -208,6 +208,38 @@ describe('SupabaseSignalingChannel (ADR 0002 Blind Relay & Realtime Broadcast)',
     expect(videoFrameListener).toHaveBeenCalledWith(framePayload);
   });
 
+  it('broadcasts and receives message delivery and read ACKs', async () => {
+    const signaling = new SupabaseSignalingChannel({
+      supabaseClient: mockSupabaseClient,
+    });
+
+    const ackListener = vi.fn();
+    signaling.onMessageAckReceived(ackListener);
+
+    await signaling.joinPairRoom('pair-uuid-1234');
+
+    const ackPayload = {
+      messageIds: ['msg-101', 'msg-102'],
+      status: 'read' as const,
+      senderDeviceId: 'dev-bob',
+      timestamp: 1700000015000,
+    };
+
+    await signaling.sendMessageAck(ackPayload);
+
+    expect(mockChannel.send).toHaveBeenCalledWith({
+      type: 'broadcast',
+      event: 'message_ack',
+      payload: ackPayload,
+    });
+
+    const ackHandlers = channelListeners['message_ack'];
+    expect(ackHandlers).toBeDefined();
+    ackHandlers[0]({ payload: ackPayload });
+
+    expect(ackListener).toHaveBeenCalledWith(ackPayload);
+  });
+
   it('cleans up channel and listeners on leavePairRoom', async () => {
     const signaling = new SupabaseSignalingChannel({
       supabaseClient: mockSupabaseClient,

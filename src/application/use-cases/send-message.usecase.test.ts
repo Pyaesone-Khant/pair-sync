@@ -33,14 +33,76 @@ class FakePairRepository implements IPairRepository {
 }
 
 class FakeMessageRepository implements IMessageRepository {
-  public envelopes: CiphertextEnvelope[] = [];
-  async saveEnvelope(envelope: CiphertextEnvelope): Promise<void> {
-    this.envelopes.push(envelope);
+  public envelopes: Array<{
+    envelope: CiphertextEnvelope;
+    direction: 'incoming' | 'outgoing';
+    deliveryStatus: 'pending' | 'sent' | 'delivered' | 'read';
+    isRead: boolean;
+  }> = [];
+
+  async saveEnvelope(
+    envelope: CiphertextEnvelope,
+    direction: 'incoming' | 'outgoing' = 'outgoing',
+    deliveryStatus: 'pending' | 'sent' | 'delivered' | 'read' = 'sent',
+    isRead = true
+  ): Promise<void> {
+    this.envelopes.push({ envelope, direction, deliveryStatus, isRead });
   }
+
   async getRecentEnvelopes(): Promise<CiphertextEnvelope[]> {
-    return this.envelopes;
+    return this.envelopes.map((e) => e.envelope);
   }
-  async markDelivered(): Promise<void> {}
+
+  async getRecentStoredMessages() {
+    return this.envelopes.map((e) => ({
+      envelope: e.envelope,
+      direction: e.direction,
+      deliveryStatus: e.deliveryStatus,
+      isRead: e.isRead,
+    }));
+  }
+
+  async markDelivered(id: string): Promise<void> {
+    const item = this.envelopes.find((e) => e.envelope.id === id);
+    if (item) item.deliveryStatus = 'delivered';
+  }
+
+  async updateDeliveryStatus(
+    id: string,
+    status: 'pending' | 'sent' | 'delivered' | 'read'
+  ): Promise<void> {
+    const item = this.envelopes.find((e) => e.envelope.id === id);
+    if (item) item.deliveryStatus = status;
+  }
+
+  async getUnreadCount(): Promise<number> {
+    return this.envelopes.filter(
+      (e) => e.direction === 'incoming' && !e.isRead
+    ).length;
+  }
+
+  async markMessagesAsRead(messageIds: string[]): Promise<void> {
+    const set = new Set(messageIds);
+    for (const e of this.envelopes) {
+      if (set.has(e.envelope.id)) e.isRead = true;
+    }
+  }
+
+  async markAllAsRead(): Promise<string[]> {
+    const ids: string[] = [];
+    for (const e of this.envelopes) {
+      if (e.direction === 'incoming' && !e.isRead) {
+        e.isRead = true;
+        ids.push(e.envelope.id);
+      }
+    }
+    return ids;
+  }
+
+  async getMessageDeliveryStatus(id: string): Promise<string | null> {
+    const item = this.envelopes.find((e) => e.envelope.id === id);
+    return item ? item.deliveryStatus : null;
+  }
 }
 
 class FakeSignalingPort implements ISignalingPort {
@@ -54,6 +116,7 @@ class FakeSignalingPort implements ISignalingPort {
   async sendPeerGaze(): Promise<void> {}
   async sendCallSignal(): Promise<void> {}
   async sendVideoFrame(): Promise<void> {}
+  async sendMessageAck(): Promise<void> {}
   onEnvelopeReceived(): () => void {
     return () => {};
   }
@@ -67,6 +130,9 @@ class FakeSignalingPort implements ISignalingPort {
     return () => {};
   }
   onVideoFrameReceived(): () => void {
+    return () => {};
+  }
+  onMessageAckReceived(): () => void {
     return () => {};
   }
 }
@@ -118,7 +184,7 @@ describe('SendMessageUseCase (ADR 0004 & E2EE Blind Relay)', () => {
 
     // Stored in local SQLite
     expect(messageRepo.envelopes.length).toBe(1);
-    expect(messageRepo.envelopes[0].id).toBe(envelope.id);
+    expect(messageRepo.envelopes[0].envelope.id).toBe(envelope.id);
 
     // Dispatched to Supabase blind relay
     expect(signalingPort.dispatchedEnvelopes.length).toBe(1);

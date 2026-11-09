@@ -2,10 +2,12 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { useChatStore } from '@/presentation/stores/chat-store';
 
 export default function AppTabs() {
   const scheme = useColorScheme();
   const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const unreadCount = useChatStore((state) => state.unreadCount);
 
   return (
     <NativeTabs
@@ -34,6 +36,11 @@ export default function AppTabs() {
           sf={{ default: 'bubble.left', selected: 'bubble.left.fill' }}
           md={{ default: 'chat_bubble', selected: 'chat_bubble' }}
         />
+        {unreadCount > 0 ? (
+          <NativeTabs.Trigger.Badge selectedBackgroundColor="#38BDF8">
+            {unreadCount > 99 ? '99+' : String(unreadCount)}
+          </NativeTabs.Trigger.Badge>
+        ) : null}
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="pair">

@@ -14,16 +14,35 @@ export interface IPairRepository {
   deletePair(id: string): Promise<void>;
 }
 
+export interface StoredMessageRecord {
+  envelope: CiphertextEnvelope;
+  direction: 'incoming' | 'outgoing';
+  deliveryStatus: 'pending' | 'sent' | 'delivered' | 'read';
+  isRead: boolean;
+  readAt?: number | null;
+}
+
 /**
  * Port for encrypted message persistence.
  */
 export interface IMessageRepository {
   saveEnvelope(
     envelope: CiphertextEnvelope,
-    direction: 'incoming' | 'outgoing'
+    direction: 'incoming' | 'outgoing',
+    deliveryStatus?: 'pending' | 'sent' | 'delivered' | 'read',
+    isRead?: boolean
   ): Promise<void>;
   getRecentEnvelopes(limit?: number): Promise<CiphertextEnvelope[]>;
+  getRecentStoredMessages(limit?: number): Promise<StoredMessageRecord[]>;
   markDelivered(id: string): Promise<void>;
+  updateDeliveryStatus(
+    id: string,
+    status: 'pending' | 'sent' | 'delivered' | 'read'
+  ): Promise<void>;
+  getUnreadCount(): Promise<number>;
+  markMessagesAsRead(messageIds: string[]): Promise<void>;
+  markAllAsRead(): Promise<string[]>;
+  getMessageDeliveryStatus(id: string): Promise<string | null>;
 }
 
 /**
