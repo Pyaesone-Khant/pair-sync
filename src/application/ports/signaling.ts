@@ -15,6 +15,8 @@ export interface CallSignalPayload {
   type: CallSignalType;
   callId: string;
   senderDeviceId: string;
+  callerName?: string;
+  callerAvatarUrl?: string | null;
   sdp?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   candidate?: any;
@@ -36,6 +38,13 @@ export interface MessageAckPayload {
   timestamp: number;
 }
 
+export interface PeerProfilePayload {
+  senderDeviceId: string;
+  name: string;
+  avatarUrl?: string | null;
+  timestamp: number;
+}
+
 /**
  * Port for the ephemeral blind relay and real-time signaling channel (Supabase Realtime).
  * Adheres to ADR 0002, ADR 0005, and CONTEXT.md.
@@ -50,6 +59,7 @@ export interface ISignalingPort {
   sendCallSignal(signal: CallSignalPayload): Promise<void>;
   sendVideoFrame(payload: VideoFramePayload): Promise<void>;
   sendMessageAck(ack: MessageAckPayload): Promise<void>;
+  sendPeerProfile(profile: PeerProfilePayload): Promise<void>;
 
   onEnvelopeReceived(callback: (envelope: CiphertextEnvelope) => void): () => void;
   onLocationReceived(callback: (payload: LocationTelemetryPayload) => void): () => void;
@@ -57,5 +67,6 @@ export interface ISignalingPort {
   onCallSignalReceived(callback: (signal: CallSignalPayload) => void): () => void;
   onVideoFrameReceived(callback: (payload: VideoFramePayload) => void): () => void;
   onMessageAckReceived(callback: (ack: MessageAckPayload) => void): () => void;
+  onPeerProfileReceived(callback: (profile: PeerProfilePayload) => void): () => void;
 }
 

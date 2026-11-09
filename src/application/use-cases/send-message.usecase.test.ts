@@ -30,6 +30,11 @@ class FakePairRepository implements IPairRepository {
       this.activePair = null;
     }
   }
+  async updatePeerProfile(id: string, name: string, avatarUrl?: string | null): Promise<void> {
+    if (this.activePair && this.activePair.id === id) {
+      this.activePair.setPeerProfile(name, avatarUrl);
+    }
+  }
 }
 
 class FakeMessageRepository implements IMessageRepository {
@@ -117,6 +122,7 @@ class FakeSignalingPort implements ISignalingPort {
   async sendCallSignal(): Promise<void> {}
   async sendVideoFrame(): Promise<void> {}
   async sendMessageAck(): Promise<void> {}
+  async sendPeerProfile(): Promise<void> {}
   onEnvelopeReceived(): () => void {
     return () => {};
   }
@@ -133,6 +139,9 @@ class FakeSignalingPort implements ISignalingPort {
     return () => {};
   }
   onMessageAckReceived(): () => void {
+    return () => {};
+  }
+  onPeerProfileReceived(): () => void {
     return () => {};
   }
 }

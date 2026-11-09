@@ -11,6 +11,7 @@ export interface CallStoreState {
   status: CallStatus;
   callId: string | null;
   partnerName: string;
+  partnerAvatarUrl: string | null;
   isVideo: boolean;
   isCaller: boolean;
   incomingSdp: string | null;
@@ -18,8 +19,18 @@ export interface CallStoreState {
   isMuted: boolean;
   isSpeakerOn: boolean;
 
-  startOutgoingCall: (partnerName: string, isVideo?: boolean) => string;
-  receiveIncomingCall: (callId: string, partnerName: string, isVideo?: boolean, sdp?: string) => void;
+  startOutgoingCall: (
+    partnerName: string,
+    isVideo?: boolean,
+    partnerAvatarUrl?: string | null
+  ) => string;
+  receiveIncomingCall: (
+    callId: string,
+    partnerName: string,
+    isVideo?: boolean,
+    sdp?: string,
+    partnerAvatarUrl?: string | null
+  ) => void;
   setIncomingSdp: (sdp: string) => void;
   acceptCall: () => void;
   declineCall: () => void;
@@ -34,6 +45,7 @@ export const useCallStore = create<CallStoreState>((set) => ({
   status: 'idle',
   callId: null,
   partnerName: 'My Partner',
+  partnerAvatarUrl: null,
   isVideo: false,
   isCaller: false,
   incomingSdp: null,
@@ -41,12 +53,17 @@ export const useCallStore = create<CallStoreState>((set) => ({
   isMuted: false,
   isSpeakerOn: false,
 
-  startOutgoingCall: (partnerName: string, isVideo = false) => {
+  startOutgoingCall: (
+    partnerName: string,
+    isVideo = false,
+    partnerAvatarUrl?: string | null
+  ) => {
     const callId = `call_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     set({
       status: 'outgoing_ringing',
       callId,
       partnerName,
+      partnerAvatarUrl: partnerAvatarUrl ?? null,
       isVideo,
       isCaller: true,
       incomingSdp: null,
@@ -57,11 +74,18 @@ export const useCallStore = create<CallStoreState>((set) => ({
     return callId;
   },
 
-  receiveIncomingCall: (callId: string, partnerName: string, isVideo = false, sdp?: string) => {
+  receiveIncomingCall: (
+    callId: string,
+    partnerName: string,
+    isVideo = false,
+    sdp?: string,
+    partnerAvatarUrl?: string | null
+  ) => {
     set({
       status: 'incoming_ringing',
       callId,
       partnerName,
+      partnerAvatarUrl: partnerAvatarUrl ?? null,
       isVideo,
       isCaller: false,
       incomingSdp: sdp ?? null,
@@ -104,6 +128,7 @@ export const useCallStore = create<CallStoreState>((set) => ({
       status: 'idle',
       callId: null,
       partnerName: 'My Partner',
+      partnerAvatarUrl: null,
       isVideo: false,
       isCaller: false,
       incomingSdp: null,

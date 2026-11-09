@@ -11,6 +11,7 @@ export interface IPairRepository {
   getPairCount(): Promise<number>;
   savePair(pair: Pair): Promise<void>;
   updatePairStatus(id: string, status: PairStatus): Promise<void>;
+  updatePeerProfile(id: string, name: string, avatarUrl?: string | null): Promise<void>;
   deletePair(id: string): Promise<void>;
 }
 

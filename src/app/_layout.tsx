@@ -161,6 +161,7 @@ export default function TabLayout() {
     let callUnsub: (() => void) | null = null;
     let envelopeUnsub: (() => void) | null = null;
     let ackUnsub: (() => void) | null = null;
+    let profileUnsub: (() => void) | null = null;
     let roomJoined: string | null = null;
 
     async function initSignaling() {
@@ -168,8 +169,29 @@ export default function TabLayout() {
       roomJoined = activePair!.getPairRoomId();
       await signaling.joinPairRoom(roomJoined);
 
+      // Exchange Google display name & avatar with peer
+      const account = useAuthStore.getState().account;
+      if (account) {
+        signaling.sendPeerProfile({
+          senderDeviceId: activePair!.localDeviceId,
+          name: account.getDisplayName(),
+          avatarUrl: account.avatarUrl,
+          timestamp: Date.now(),
+        });
+      }
+
+      // Listen for peer Google profile updates
+      profileUnsub = signaling.onPeerProfileReceived(async (profile) => {
+        if (!activePair || profile.senderDeviceId === activePair.localDeviceId) return;
+        console.log('[RootLayout] Peer profile received:', profile.name);
+        await usePairStore.getState().updatePeerProfile(profile.name, profile.avatarUrl);
+      });
+
       callUnsub = signaling.onCallSignalReceived((signal) => {
         if (!activePair || signal.senderDeviceId === activePair.localDeviceId) return;
+        const callerName = signal.callerName || activePair.peerName || 'Partner';
+        const callerAvatar = signal.callerAvatarUrl || activePair.peerAvatarUrl || null;
+
         if (signal.type === 'offer') {
           const currentCall = useCallStore.getState();
           if (currentCall.status === 'incoming_ringing' && currentCall.callId === signal.callId) {
@@ -177,7 +199,13 @@ export default function TabLayout() {
               currentCall.setIncomingSdp(signal.sdp);
             }
           } else if (currentCall.status === 'idle') {
-            useCallStore.getState().receiveIncomingCall(signal.callId, 'Partner', signal.isVideo, signal.sdp);
+            useCallStore.getState().receiveIncomingCall(
+              signal.callId,
+              callerName,
+              signal.isVideo,
+              signal.sdp,
+              callerAvatar
+            );
           }
         } else if (signal.type === 'answer') {
           useCallStore.getState().acceptCall();
@@ -199,8 +227,9 @@ export default function TabLayout() {
 
         // Dispatch local notification banner only if not currently viewing chat
         if (!useChatStore.getState().isChatFocused) {
+          const senderTitle = activePair.peerName || 'Partner';
           await getNotificationService().sendLocalNotification({
-            title: 'Partner',
+            title: senderTitle,
             body: 'New encrypted message',
             data: { type: 'chat_message', id: envelope.id },
             sound: true,
@@ -222,6 +251,7 @@ export default function TabLayout() {
       if (callUnsub) callUnsub();
       if (envelopeUnsub) envelopeUnsub();
       if (ackUnsub) ackUnsub();
+      if (profileUnsub) profileUnsub();
     };
   }, [isAuthenticated, activePair]);
 

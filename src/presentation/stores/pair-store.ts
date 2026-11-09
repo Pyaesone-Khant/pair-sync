@@ -12,6 +12,7 @@ export interface PairStoreState {
 
   loadPair: () => Promise<Pair | null>;
   setPair: (pair: Pair) => Promise<void>;
+  updatePeerProfile: (name: string, avatarUrl?: string | null) => Promise<void>;
   unpair: () => Promise<void>;
   setRelayConnected: (connected: boolean) => void;
   reset: () => void;
@@ -80,6 +81,30 @@ export const usePairStore = create<PairStoreState>((set, get) => ({
       console.warn('[usePairStore] Failed to set pair:', err);
       set({ isLoading: false });
       throw err;
+    }
+  },
+
+  updatePeerProfile: async (name: string, avatarUrl?: string | null) => {
+    const current = get().activePair;
+    if (!current) return;
+    try {
+      current.setPeerProfile(name, avatarUrl);
+      const { pairRepo } = getDatabaseClient().getRepositories();
+      await pairRepo.updatePeerProfile(current.id, name, avatarUrl);
+      set({
+        activePair: new Pair({
+          id: current.id,
+          localDeviceId: current.localDeviceId,
+          peerDeviceId: current.peerDeviceId,
+          peerPublicKey: current.peerPublicKey,
+          status: current.status,
+          createdAt: current.createdAt,
+          peerName: name,
+          peerAvatarUrl: avatarUrl,
+        }),
+      });
+    } catch (err) {
+      console.warn('[usePairStore] Failed to update peer profile:', err);
     }
   },
 

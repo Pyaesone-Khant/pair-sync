@@ -42,6 +42,12 @@ class MockPairRepository implements IPairRepository {
       this.activePair = null;
     }
   }
+
+  public async updatePeerProfile(id: string, name: string, avatarUrl?: string | null): Promise<void> {
+    if (this.activePair && this.activePair.id === id) {
+      this.activePair.setPeerProfile(name, avatarUrl);
+    }
+  }
 }
 
 describe('PairDeviceUseCase (ADR 0001, ADR 0006 & Pairing Ceremony)', () => {

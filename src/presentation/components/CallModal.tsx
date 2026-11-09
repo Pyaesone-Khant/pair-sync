@@ -11,6 +11,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { RTCView } from 'react-native-webrtc';
+import { Image } from 'expo-image';
 import { useCallStore } from '../stores/call-store';
 import { usePairStore } from '../stores/pair-store';
 import { useWebRTCCall } from '../hooks/useWebRTCCall';
@@ -40,6 +41,7 @@ export const CallModal: React.FC<CallModalProps> = ({
     status,
     callId,
     partnerName,
+    partnerAvatarUrl,
     isVideo,
     isCaller,
     incomingSdp,
@@ -165,9 +167,18 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <View style={styles.videoStreamBackground}>
                   <View style={styles.remotePartnerCard}>
                     <View style={styles.remoteAvatarCircle}>
-                      <Text style={styles.remoteAvatarText}>
-                        {partnerName.charAt(0).toUpperCase()}
-                      </Text>
+                      {partnerAvatarUrl ? (
+                        <Image
+                          source={{ uri: partnerAvatarUrl }}
+                          style={styles.remoteAvatarImage}
+                          contentFit="cover"
+                          transition={200}
+                        />
+                      ) : (
+                        <Text style={styles.remoteAvatarText}>
+                          {partnerName.charAt(0).toUpperCase()}
+                        </Text>
+                      )}
                     </View>
                     <Text style={styles.remotePartnerName}>{partnerName}</Text>
 
@@ -185,9 +196,18 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <View style={styles.videoStreamBackground}>
                   <View style={styles.remotePartnerCard}>
                     <View style={styles.remoteAvatarCircle}>
-                      <Text style={styles.remoteAvatarText}>
-                        {partnerName.charAt(0).toUpperCase()}
-                      </Text>
+                      {partnerAvatarUrl ? (
+                        <Image
+                          source={{ uri: partnerAvatarUrl }}
+                          style={styles.remoteAvatarImage}
+                          contentFit="cover"
+                          transition={200}
+                        />
+                      ) : (
+                        <Text style={styles.remoteAvatarText}>
+                          {partnerName.charAt(0).toUpperCase()}
+                        </Text>
+                      )}
                     </View>
                     <Text style={styles.remotePartnerName}>{partnerName}</Text>
 
@@ -278,9 +298,18 @@ export const CallModal: React.FC<CallModalProps> = ({
             <View style={styles.avatarGlowContainer}>
               <View style={styles.avatarOuterRing} />
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarInitial}>
-                  {partnerName.charAt(0).toUpperCase()}
-                </Text>
+                {partnerAvatarUrl ? (
+                  <Image
+                    source={{ uri: partnerAvatarUrl }}
+                    style={styles.audioAvatarImage}
+                    contentFit="cover"
+                    transition={200}
+                  />
+                ) : (
+                  <Text style={styles.avatarInitial}>
+                    {partnerName.charAt(0).toUpperCase()}
+                  </Text>
+                )}
               </View>
             </View>
 
@@ -552,6 +581,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 12,
     elevation: 8,
+    overflow: 'hidden',
+  },
+  remoteAvatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 48,
   },
   remoteAvatarText: {
     fontSize: 40,
@@ -730,6 +765,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 16,
     elevation: 8,
+    overflow: 'hidden',
+  },
+  audioAvatarImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 52,
   },
   avatarInitial: {
     fontSize: 42,

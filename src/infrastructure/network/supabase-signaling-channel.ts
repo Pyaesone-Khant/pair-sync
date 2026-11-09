@@ -5,6 +5,7 @@ import {
   CallSignalPayload,
   VideoFramePayload,
   MessageAckPayload,
+  PeerProfilePayload,
 } from '../../application/ports/signaling';
 import { CiphertextEnvelope } from '../../domain/messaging/ciphertext-envelope';
 
@@ -31,6 +32,7 @@ export class SupabaseSignalingChannel implements ISignalingPort {
   private callSignalListeners: Set<(signal: CallSignalPayload) => void> = new Set();
   private videoFrameListeners: Set<(payload: VideoFramePayload) => void> = new Set();
   private ackListeners: Set<(ack: MessageAckPayload) => void> = new Set();
+  private peerProfileListeners: Set<(profile: PeerProfilePayload) => void> = new Set();
 
   constructor(config?: SupabaseSignalingConfig) {
     if (config?.supabaseClient) {
@@ -119,6 +121,9 @@ export class SupabaseSignalingChannel implements ISignalingPort {
       })
       .on('broadcast', { event: 'message_ack' }, ({ payload }) => {
         this.ackListeners.forEach((listener) => listener(payload));
+      })
+      .on('broadcast', { event: 'peer_profile' }, ({ payload }) => {
+        this.peerProfileListeners.forEach((listener) => listener(payload));
       });
 
     channel.subscribe((status) => {
@@ -253,6 +258,25 @@ export class SupabaseSignalingChannel implements ISignalingPort {
   ): () => void {
     this.ackListeners.add(callback);
     return () => this.ackListeners.delete(callback);
+  }
+
+  /**
+   * Broadcasts the user's Google display name and avatar URL to the peer.
+   */
+  public async sendPeerProfile(profile: PeerProfilePayload): Promise<void> {
+    if (!this.currentChannel) return;
+    await this.currentChannel.send({
+      type: 'broadcast',
+      event: 'peer_profile',
+      payload: profile,
+    });
+  }
+
+  public onPeerProfileReceived(
+    callback: (profile: PeerProfilePayload) => void
+  ): () => void {
+    this.peerProfileListeners.add(callback);
+    return () => this.peerProfileListeners.delete(callback);
   }
 
   /**

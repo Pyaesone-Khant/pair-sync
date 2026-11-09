@@ -73,7 +73,9 @@ export class DatabaseClient {
         peer_device_id TEXT NOT NULL,
         peer_public_key TEXT NOT NULL,
         status TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        peer_name TEXT,
+        peer_avatar_url TEXT
       );
 
       CREATE TABLE IF NOT EXISTS messages (
@@ -123,6 +125,18 @@ export class DatabaseClient {
 
     try {
       this.executor.exec("ALTER TABLE messages ADD COLUMN read_at INTEGER");
+    } catch {
+      // Column already exists
+    }
+
+    try {
+      this.executor.exec("ALTER TABLE pairs ADD COLUMN peer_name TEXT");
+    } catch {
+      // Column already exists
+    }
+
+    try {
+      this.executor.exec("ALTER TABLE pairs ADD COLUMN peer_avatar_url TEXT");
     } catch {
       // Column already exists
     }

@@ -29,7 +29,9 @@ describe('Local-First SQLite Repositories (ADR 0004 & ADR 0009)', () => {
         peer_device_id TEXT NOT NULL,
         peer_public_key TEXT NOT NULL,
         status TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at INTEGER NOT NULL,
+        peer_name TEXT,
+        peer_avatar_url TEXT
       );
 
       CREATE TABLE messages (
@@ -86,6 +88,13 @@ describe('Local-First SQLite Repositories (ADR 0004 & ADR 0009)', () => {
       expect(active?.id).toBe('pair-1');
       expect(active?.status).toBe(PairStatus.Active);
       expect(active?.peerDeviceId).toBe('dev-bob');
+
+      // Updates peer profile
+      await pairRepo.updatePeerProfile('pair-1', 'Bob Smith', 'https://example.com/avatar.jpg');
+      const updatedProfile = await pairRepo.getActivePair();
+      expect(updatedProfile?.peerName).toBe('Bob Smith');
+      expect(updatedProfile?.peerAvatarUrl).toBe('https://example.com/avatar.jpg');
+      expect(updatedProfile?.getPeerInitials()).toBe('BS');
     });
 
     it('retrieves all pairs and returns accurate total pair count', async () => {

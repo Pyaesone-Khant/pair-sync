@@ -1,11 +1,14 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocationStore } from '../stores/location-store';
 import { calculateProximityRadar } from '../utils/radar';
 
 export interface PartnerStatusCardProps {
   partnerName: string;
+  partnerAvatarUrl?: string | null;
+  partnerInitials?: string;
   onInitiateCall: () => void;
   onOpenChat: () => void;
 }
@@ -17,6 +20,8 @@ export interface PartnerStatusCardProps {
  */
 export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
   partnerName,
+  partnerAvatarUrl,
+  partnerInitials,
   onInitiateCall,
   onOpenChat,
 }) => {
@@ -36,9 +41,18 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
     <View style={styles.cardContainer}>
       <View style={styles.headerRow}>
         <View style={styles.avatarCircle}>
-          <Text style={styles.avatarText}>
-            {partnerName.charAt(0).toUpperCase()}
-          </Text>
+          {partnerAvatarUrl ? (
+            <Image
+              source={{ uri: partnerAvatarUrl }}
+              style={styles.avatarImage}
+              contentFit="cover"
+              transition={200}
+            />
+          ) : (
+            <Text style={styles.avatarText}>
+              {partnerInitials || partnerName.charAt(0).toUpperCase()}
+            </Text>
+          )}
         </View>
 
         <View style={styles.infoCol}>
@@ -154,6 +168,11 @@ const styles = StyleSheet.create({
     marginRight: 12,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
   },
   avatarText: {
     color: '#FFFFFF',

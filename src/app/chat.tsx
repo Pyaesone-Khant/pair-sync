@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -17,19 +18,19 @@ import {
 	SafeAreaView,
 	useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { ReceiveMessageUseCase } from "../application/use-cases/receive-message.usecase";
 import { SendMessageUseCase } from "../application/use-cases/send-message.usecase";
 import { CiphertextEnvelope } from "../domain/messaging/ciphertext-envelope";
 import { getDatabaseClient } from "../infrastructure/database/database-client";
 import { getSignalingChannel } from "../infrastructure/network/supabase-signaling-channel";
 import { useCallStore } from "../presentation/stores/call-store";
-import { useLocationStore } from "../presentation/stores/location-store";
-import { usePairStore } from "../presentation/stores/pair-store";
 import {
-	useChatStore,
 	ChatMessageItem,
 	format12HourTime,
+	useChatStore,
 } from "../presentation/stores/chat-store";
+import { useLocationStore } from "../presentation/stores/location-store";
+import { usePairStore } from "../presentation/stores/pair-store";
+import { useAuthStore } from "../presentation/stores/auth-store";
 
 /**
  * End-to-End Encrypted 1-to-1 Direct Messaging Screen.
@@ -49,13 +50,17 @@ export default function ChatScreen() {
 		null,
 	);
 	const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+	const [keyboardHeight, setKeyboardHeight] = useState(0);
 
 	// Monitor keyboard appearance dynamically to adjust composer bottom clearance
 	useEffect(() => {
 		const showSub = Keyboard.addListener(
 			Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
-			() => {
+			(e) => {
 				setIsKeyboardVisible(true);
+				if (Platform.OS === "android") {
+					setKeyboardHeight(e.endCoordinates.height);
+				}
 				setTimeout(() => {
 					flatListRef.current?.scrollToEnd({ animated: true });
 				}, 100);
@@ -63,7 +68,12 @@ export default function ChatScreen() {
 		);
 		const hideSub = Keyboard.addListener(
 			Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
-			() => setIsKeyboardVisible(false),
+			() => {
+				setIsKeyboardVisible(false);
+				if (Platform.OS === "android") {
+					setKeyboardHeight(0);
+				}
+			},
 		);
 		return () => {
 			showSub.remove();
@@ -128,7 +138,10 @@ export default function ChatScreen() {
 					isEncrypted: true,
 				});
 			} catch (err) {
-				console.warn("[ChatScreen] sendUseCase error, using fallback:", err);
+				console.warn(
+					"[ChatScreen] sendUseCase error, using fallback:",
+					err,
+				);
 				const newId = Date.now().toString();
 				const now = Date.now();
 				const envelope = new CiphertextEnvelope({
@@ -142,7 +155,12 @@ export default function ChatScreen() {
 					timestamp: now,
 				});
 				const { messageRepo } = getDatabaseClient().getRepositories();
-				await messageRepo.saveEnvelope(envelope, "outgoing", "sent", true);
+				await messageRepo.saveEnvelope(
+					envelope,
+					"outgoing",
+					"sent",
+					true,
+				);
 				await signalingChannel.sendEnvelope(envelope);
 				useChatStore.getState().addOutgoingMessage({
 					id: newId,
@@ -228,13 +246,16 @@ export default function ChatScreen() {
 	// - On iOS: when keyboard is hidden, UITabBar overlays the bottom ~83pt (49pt tab bar + 34pt safe area).
 	//   We pad by Math.max(insets.bottom + 52, 88) to set the chat input comfortably above the native navigation bar.
 	//   When keyboard is visible, KeyboardAvoidingView pushes the composer above the keyboard, so 10px is optimal.
-	// - On Android: NativeTabs already positions the Fragment container above BottomNavigationView, so 10px sits snugly above it.
+	// - On Android: In edge-to-edge mode, adjustResize is bypassed by WindowInsetsController.
+	//   When keyboard opens, we dynamically pad by keyboardHeight + 8 so the input sits securely above the keyboard.
 	const composerBottomPadding =
 		Platform.OS === "ios"
 			? isKeyboardVisible
 				? 10
 				: Math.max(insets.bottom + 52, 88)
-			: 10;
+			: isKeyboardVisible
+				? keyboardHeight + 8
+				: 10;
 
 	if (!activePair) {
 		return (
@@ -281,6 +302,11 @@ export default function ChatScreen() {
 		);
 	}
 
+	const partnerDisplayName = activePair?.peerName || "Partner";
+	const partnerAvatarUrl = activePair?.peerAvatarUrl;
+	const partnerInitials = activePair ? activePair.getPeerInitials() : "P";
+	const myAccount = useAuthStore.getState().account;
+
 	return (
 		<SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
 			<StatusBar barStyle="light-content" />
@@ -293,12 +319,27 @@ export default function ChatScreen() {
 				<View style={styles.header}>
 					<View style={styles.headerTitleRow}>
 						<View style={styles.partnerHeaderInfo}>
-							<View style={styles.partnerAvatarCircle}>
-								<Text style={styles.partnerAvatarText}>P</Text>
+							<View style={styles.partnerAvatarContainer}>
+								<View style={styles.partnerAvatarCircle}>
+									{partnerAvatarUrl ? (
+										<Image
+											source={{ uri: partnerAvatarUrl }}
+											style={styles.partnerAvatarImage}
+											contentFit="cover"
+											transition={200}
+										/>
+									) : (
+										<Text style={styles.partnerAvatarText}>
+											{partnerInitials}
+										</Text>
+									)}
+								</View>
 								<View style={styles.onlineDot} />
 							</View>
 							<View style={styles.titleContainer}>
-								<Text style={styles.title}>Partner</Text>
+								<Text style={styles.title} numberOfLines={1}>
+									{partnerDisplayName}
+								</Text>
 								<View style={styles.encryptionBadgeRow}>
 									<Ionicons
 										name="lock-closed"
@@ -323,14 +364,24 @@ export default function ChatScreen() {
 									right: 10,
 								}}
 								onPress={() => {
+									const myDisplayName =
+										myAccount?.getDisplayName() || "Partner";
+									const myAvatarUrl =
+										myAccount?.avatarUrl || null;
 									const callId = useCallStore
 										.getState()
-										.startOutgoingCall("Partner", false);
+										.startOutgoingCall(
+											partnerDisplayName,
+											false,
+											partnerAvatarUrl,
+										);
 									signalingChannel.sendCallSignal({
 										type: "offer",
 										callId,
 										senderDeviceId:
 											activePair.localDeviceId,
+										callerName: myDisplayName,
+										callerAvatarUrl: myAvatarUrl,
 										isVideo: false,
 										timestamp: Date.now(),
 									});
@@ -352,14 +403,24 @@ export default function ChatScreen() {
 									right: 10,
 								}}
 								onPress={() => {
+									const myDisplayName =
+										myAccount?.getDisplayName() || "Partner";
+									const myAvatarUrl =
+										myAccount?.avatarUrl || null;
 									const callId = useCallStore
 										.getState()
-										.startOutgoingCall("Partner", true);
+										.startOutgoingCall(
+											partnerDisplayName,
+											true,
+											partnerAvatarUrl,
+										);
 									signalingChannel.sendCallSignal({
 										type: "offer",
 										callId,
 										senderDeviceId:
 											activePair.localDeviceId,
+										callerName: myDisplayName,
+										callerAvatarUrl: myAvatarUrl,
 										isVideo: true,
 										timestamp: Date.now(),
 									});
@@ -381,6 +442,8 @@ export default function ChatScreen() {
 					ref={flatListRef}
 					data={messages}
 					keyExtractor={(item) => item.id}
+					keyboardShouldPersistTaps="handled"
+					keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
 					contentContainerStyle={[
 						styles.messageList,
 						{ paddingBottom: 16 },
@@ -450,29 +513,35 @@ export default function ChatScreen() {
 											/>
 										)}
 										{isMe && (
-											<View style={styles.statusTickWrapper}>
-												{item.deliveryStatus === "pending" && (
+											<View
+												style={styles.statusTickWrapper}
+											>
+												{item.deliveryStatus ===
+													"pending" && (
 													<Ionicons
 														name="time-outline"
 														size={11}
 														color="rgba(255, 255, 255, 0.65)"
 													/>
 												)}
-												{item.deliveryStatus === "sent" && (
+												{item.deliveryStatus ===
+													"sent" && (
 													<Ionicons
 														name="checkmark"
 														size={13}
 														color="rgba(255, 255, 255, 0.75)"
 													/>
 												)}
-												{item.deliveryStatus === "delivered" && (
+												{item.deliveryStatus ===
+													"delivered" && (
 													<Ionicons
 														name="checkmark-done"
 														size={14}
 														color="rgba(255, 255, 255, 0.75)"
 													/>
 												)}
-												{item.deliveryStatus === "read" && (
+												{item.deliveryStatus ===
+													"read" && (
 													<Ionicons
 														name="checkmark-done"
 														size={14}
@@ -575,6 +644,11 @@ const styles = StyleSheet.create({
 		gap: 12,
 		flex: 1,
 	},
+	partnerAvatarContainer: {
+		width: 40,
+		height: 40,
+		position: "relative",
+	},
 	partnerAvatarCircle: {
 		width: 40,
 		height: 40,
@@ -584,7 +658,11 @@ const styles = StyleSheet.create({
 		borderColor: "#38BDF8",
 		alignItems: "center",
 		justifyContent: "center",
-		position: "relative",
+		overflow: "hidden",
+	},
+	partnerAvatarImage: {
+		width: "100%",
+		height: "100%",
 	},
 	partnerAvatarText: {
 		color: "#F8FAFC",
@@ -592,15 +670,16 @@ const styles = StyleSheet.create({
 		fontWeight: "700",
 	},
 	onlineDot: {
-		width: 10,
-		height: 10,
-		borderRadius: 5,
+		width: 11,
+		height: 11,
+		borderRadius: 5.5,
 		backgroundColor: "#10B981",
 		position: "absolute",
 		bottom: -1,
 		right: -1,
 		borderWidth: 2,
 		borderColor: "#0B0F17",
+		zIndex: 2,
 	},
 	titleContainer: {
 		flex: 1,

@@ -12,6 +12,8 @@ export const pairsTable = sqliteTable('pairs', {
   peerPublicKey: text('peer_public_key').notNull(),
   status: text('status').notNull(),
   createdAt: integer('created_at').notNull(),
+  peerName: text('peer_name'),
+  peerAvatarUrl: text('peer_avatar_url'),
 });
 
 export const messagesTable = sqliteTable('messages', {

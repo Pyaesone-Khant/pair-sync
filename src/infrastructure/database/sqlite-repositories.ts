@@ -84,6 +84,8 @@ export class SqlitePairRepository implements IPairRepository {
       peer_public_key: string;
       status: string;
       created_at: number;
+      peer_name: string | null;
+      peer_avatar_url: string | null;
     }
 
     const row = this.db.get<PairRow>(
@@ -100,6 +102,8 @@ export class SqlitePairRepository implements IPairRepository {
       peerPublicKey: row.peer_public_key,
       status: row.status as PairStatus,
       createdAt: row.created_at,
+      peerName: row.peer_name,
+      peerAvatarUrl: row.peer_avatar_url,
     });
   }
 
@@ -111,6 +115,8 @@ export class SqlitePairRepository implements IPairRepository {
       peer_public_key: string;
       status: string;
       created_at: number;
+      peer_name: string | null;
+      peer_avatar_url: string | null;
     }
 
     const rows = this.db.all<PairRow>(
@@ -126,6 +132,8 @@ export class SqlitePairRepository implements IPairRepository {
           peerPublicKey: row.peer_public_key,
           status: row.status as PairStatus,
           createdAt: row.created_at,
+          peerName: row.peer_name,
+          peerAvatarUrl: row.peer_avatar_url,
         })
     );
   }
@@ -139,8 +147,8 @@ export class SqlitePairRepository implements IPairRepository {
 
   public async savePair(pair: Pair): Promise<void> {
     this.db.run(
-      `INSERT OR REPLACE INTO pairs (id, local_device_id, peer_device_id, peer_public_key, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT OR REPLACE INTO pairs (id, local_device_id, peer_device_id, peer_public_key, status, created_at, peer_name, peer_avatar_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         pair.id,
         pair.localDeviceId,
@@ -148,12 +156,25 @@ export class SqlitePairRepository implements IPairRepository {
         pair.peerPublicKey,
         pair.status,
         pair.createdAt,
+        pair.peerName,
+        pair.peerAvatarUrl,
       ]
     );
   }
 
   public async updatePairStatus(id: string, status: PairStatus): Promise<void> {
     this.db.run('UPDATE pairs SET status = ? WHERE id = ?', [status, id]);
+  }
+
+  public async updatePeerProfile(
+    id: string,
+    name: string,
+    avatarUrl?: string | null
+  ): Promise<void> {
+    this.db.run(
+      'UPDATE pairs SET peer_name = ?, peer_avatar_url = ? WHERE id = ?',
+      [name, avatarUrl ?? null, id]
+    );
   }
 
   public async deletePair(id: string): Promise<void> {

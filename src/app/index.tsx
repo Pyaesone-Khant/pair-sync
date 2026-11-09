@@ -12,9 +12,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Circle, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useLocationStore } from '../presentation/stores/location-store';
 import { PartnerStatusCard } from '../presentation/components/PartnerStatusCard';
 import { useCallStore } from '../presentation/stores/call-store';
+import { useAuthStore } from '../presentation/stores/auth-store';
 import { LocationTrackingStateMachine, LocationStateMode } from '../domain/location/location-state-machine';
 import { getSignalingChannel } from '../infrastructure/network/supabase-signaling-channel';
 import { HardwareLocationEngine } from '../infrastructure/location/hardware-location-engine';
@@ -50,6 +52,11 @@ export default function RadarScreen() {
 
   const { activePair, loadPair } = usePairStore();
   const [places, setPlaces] = useState<DemoPlace[]>([]);
+
+  const partnerDisplayName = activePair?.peerName || 'Partner';
+  const partnerAvatarUrl = activePair?.peerAvatarUrl;
+  const partnerInitials = activePair ? activePair.getPeerInitials() : 'P';
+  const myAccount = useAuthStore.getState().account;
 
   const myTelemetry = useLocationStore((state) => state.myTelemetry);
   const peerTelemetry = useLocationStore((state) => state.peerTelemetry);
@@ -325,11 +332,11 @@ export default function RadarScreen() {
           </Marker>
         )}
 
-        {/* Partner Marker ("Partner") with Coordinate Interpolation */}
+        {/* Partner Marker with Coordinate Interpolation */}
         {activePair && peerTelemetry.coordinate && (
           <Marker
             coordinate={animatedPeerCoord ?? peerTelemetry.coordinate}
-            title="Partner"
+            title={partnerDisplayName}
             anchor={{ x: 0.5, y: 0.8 }}>
             <View style={styles.peerMarkerContainer}>
               <View style={styles.peerCalloutBubble}>
@@ -368,7 +375,15 @@ export default function RadarScreen() {
                 </Text>
               </View>
               <View style={styles.peerAvatarCircle}>
-                <Text style={styles.peerAvatarText}>P</Text>
+                {partnerAvatarUrl ? (
+                  <Image
+                    source={{ uri: partnerAvatarUrl }}
+                    style={styles.peerAvatarImage}
+                    contentFit="cover"
+                  />
+                ) : (
+                  <Text style={styles.peerAvatarText}>{partnerInitials}</Text>
+                )}
               </View>
               <View style={styles.peerPinTip} />
             </View>
@@ -432,38 +447,26 @@ export default function RadarScreen() {
       {/* Bottom Floating Control Panel */}
       <View style={styles.bottomOverlay}>
         {activePair ? (
-          <>
-            {/* Battery Engine Info Card */}
-            <View style={styles.batteryEngineCard}>
-              <View style={styles.engineTextRow}>
-                <View style={styles.engineTitleWithIcon}>
-                  <Ionicons name="hardware-chip-outline" size={14} color="#38BDF8" />
-                  <Text style={styles.engineTitle}>Adaptive Battery Engine</Text>
-                </View>
-                <Text style={styles.engineStatus}>
-                  {stateMachine.isHighAccuracyGpsActive()
-                    ? `High Accuracy (${stateMachine.getUpdateIntervalSeconds()}s)`
-                    : 'Power Saving (300s)'}
-                </Text>
-              </View>
-            </View>
-
-            {/* Ambient Partner Status Card */}
-            <PartnerStatusCard
-              partnerName="Partner"
-              onInitiateCall={() => {
-                const callId = useCallStore.getState().startOutgoingCall('Partner', false);
-                signalingChannel.sendCallSignal({
-                  type: 'offer',
-                  callId,
-                  senderDeviceId: activePair.localDeviceId,
-                  isVideo: false,
-                  timestamp: Date.now(),
-                });
-              }}
-              onOpenChat={() => router.push('/chat')}
-            />
-          </>
+          <PartnerStatusCard
+            partnerName={partnerDisplayName}
+            partnerAvatarUrl={partnerAvatarUrl}
+            partnerInitials={partnerInitials}
+            onInitiateCall={() => {
+              const myDisplayName = myAccount?.getDisplayName() || 'Partner';
+              const myAvatarUrl = myAccount?.avatarUrl || null;
+              const callId = useCallStore.getState().startOutgoingCall(partnerDisplayName, false, partnerAvatarUrl);
+              signalingChannel.sendCallSignal({
+                type: 'offer',
+                callId,
+                senderDeviceId: activePair.localDeviceId,
+                callerName: myDisplayName,
+                callerAvatarUrl: myAvatarUrl,
+                isVideo: false,
+                timestamp: Date.now(),
+              });
+            }}
+            onOpenChat={() => router.push('/chat')}
+          />
         ) : (
           /* Unbonded State Banner */
           <View style={styles.unbondedCard}>
@@ -601,33 +604,6 @@ const styles = StyleSheet.create({
     right: 16,
     gap: 8,
   },
-  batteryEngineCard: {
-    backgroundColor: 'rgba(21, 27, 38, 0.92)',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: '#232B3A',
-  },
-  engineTextRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  engineTitleWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  engineTitle: {
-    color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  engineStatus: {
-    color: '#94A3B8',
-    fontSize: 11,
-  },
   unbondedCard: {
     backgroundColor: '#151B26',
     borderRadius: 18,
@@ -743,6 +719,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  peerAvatarImage: {
+    width: '100%',
+    height: '100%',
   },
   peerAvatarText: {
     color: '#FFFFFF',
