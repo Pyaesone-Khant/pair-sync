@@ -131,4 +131,26 @@ describe('HardwareLocationEngine (ADR 0003 & Live GPS Engine)', () => {
     expect(subscription.remove).toHaveBeenCalled();
     expect(engine.isRunning()).toBe(false);
   });
+
+  it('throttles GPS location updates on Android to prevent UI thread lag', async () => {
+    stateMachine.onPeerGazeChanged({ isViewing: true }); // Active live tracking (ordinarily 3000ms & 5m)
+    const engine = new HardwareLocationEngine({
+      locationModule: mockLocationModule,
+      batteryModule: mockBatteryModule,
+      signalingPort: mockSignalingPort,
+      onTelemetryUpdated: mockStoreUpdate,
+      stateMachine,
+      platform: 'android',
+    });
+
+    await engine.start();
+
+    expect(mockLocationModule.watchPositionAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeInterval: 10000,
+        distanceInterval: 15,
+      }),
+      expect.any(Function)
+    );
+  });
 });

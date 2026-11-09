@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, Circle, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { useLocationStore } from '../presentation/stores/location-store';
 import { PartnerStatusCard } from '../presentation/components/PartnerStatusCard';
 import { useCallStore } from '../presentation/stores/call-store';
@@ -24,7 +23,8 @@ import { BoundaryEvent } from '../domain/places/boundary-event';
 import { BoundaryEventService } from '../application/services/boundary-event-service';
 import { BoundaryEventBanner } from '../presentation/components/BoundaryEventBanner';
 import { getDatabaseClient } from '../infrastructure/database/database-client';
-import { useInterpolatedCoordinate } from '../presentation/hooks/useInterpolatedCoordinate';
+import { UserMarker } from '../presentation/components/UserMarker';
+import { PartnerMarker } from '../presentation/components/PartnerMarker';
 import { usePairStore } from '../presentation/stores/pair-store';
 import { Pair } from '../domain/pairing/pair';
 
@@ -174,6 +174,7 @@ export default function RadarScreen() {
     const locationEngine = new HardwareLocationEngine({
       stateMachine,
       signalingPort: signalingChannel,
+      platform: Platform.OS,
       onTelemetryUpdated: (telemetry) => {
         const motion =
           telemetry.motionActivity === 'Driving' || telemetry.motionActivity === 'Walking'
@@ -264,12 +265,6 @@ export default function RadarScreen() {
     }
   }, [myTelemetry.coordinate]);
 
-  // Smooth 60fps algorithmic coordinate interpolation (ADR 0007)
-  const { coordinate: animatedPeerCoord } = useInterpolatedCoordinate(
-    peerTelemetry.coordinate,
-    1200
-  );
-
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
@@ -319,75 +314,19 @@ export default function RadarScreen() {
 
         {/* User Marker ("You") */}
         {myTelemetry.coordinate && (
-          <Marker
-            coordinate={myTelemetry.coordinate}
-            title="You"
-            anchor={{ x: 0.5, y: 0.5 }}>
-            <View style={styles.userMarkerContainer}>
-              <View style={styles.userPulseRing} />
-              <View style={styles.userDot}>
-                <Text style={styles.markerText}>You</Text>
-              </View>
-            </View>
-          </Marker>
+          <UserMarker coordinate={myTelemetry.coordinate} />
         )}
 
-        {/* Partner Marker with Coordinate Interpolation */}
+        {/* Partner Marker with Native Animated Coordinate Interpolation */}
         {activePair && peerTelemetry.coordinate && (
-          <Marker
-            coordinate={animatedPeerCoord ?? peerTelemetry.coordinate}
-            title={partnerDisplayName}
-            anchor={{ x: 0.5, y: 0.8 }}>
-            <View style={styles.peerMarkerContainer}>
-              <View style={styles.peerCalloutBubble}>
-                <Ionicons
-                  name={
-                    (peerTelemetry.batteryPercent ?? 0) <= 20
-                      ? 'battery-dead'
-                      : (peerTelemetry.batteryPercent ?? 0) <= 50
-                      ? 'battery-half'
-                      : 'battery-full'
-                  }
-                  size={12}
-                  color={
-                    peerTelemetry.batteryPercent !== null && peerTelemetry.batteryPercent <= 20
-                      ? '#EF4444'
-                      : '#10B981'
-                  }
-                />
-                <Text style={styles.peerCalloutText}>
-                  {peerTelemetry.batteryPercent !== null ? `${peerTelemetry.batteryPercent}%` : '--%'}
-                </Text>
-                <Text style={styles.peerCalloutDivider}>•</Text>
-                <Ionicons
-                  name={
-                    peerTelemetry.motionActivity === 'Driving'
-                      ? 'car-outline'
-                      : peerTelemetry.motionActivity === 'Walking'
-                      ? 'walk-outline'
-                      : 'home-outline'
-                  }
-                  size={12}
-                  color="#F8FAFC"
-                />
-                <Text style={styles.peerCalloutText}>
-                  {peerTelemetry.motionActivity ?? 'Stationary'}
-                </Text>
-              </View>
-              <View style={styles.peerAvatarCircle}>
-                {partnerAvatarUrl ? (
-                  <Image
-                    source={{ uri: partnerAvatarUrl }}
-                    style={styles.peerAvatarImage}
-                    contentFit="cover"
-                  />
-                ) : (
-                  <Text style={styles.peerAvatarText}>{partnerInitials}</Text>
-                )}
-              </View>
-              <View style={styles.peerPinTip} />
-            </View>
-          </Marker>
+          <PartnerMarker
+            coordinate={peerTelemetry.coordinate}
+            partnerDisplayName={partnerDisplayName}
+            partnerAvatarUrl={partnerAvatarUrl}
+            partnerInitials={partnerInitials}
+            batteryPercent={peerTelemetry.batteryPercent}
+            motionActivity={peerTelemetry.motionActivity ?? 'Stationary'}
+          />
         )}
       </MapView>
 
@@ -659,88 +598,5 @@ const styles = StyleSheet.create({
     color: '#0B0F17',
     fontSize: 14,
     fontWeight: '700',
-  },
-  userMarkerContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  userPulseRing: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(56, 189, 248, 0.25)',
-    position: 'absolute',
-  },
-  userDot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#38BDF8',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markerText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#0B0F17',
-  },
-  peerMarkerContainer: {
-    alignItems: 'center',
-  },
-  peerCalloutBubble: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#151B26',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#232B3A',
-    marginBottom: 4,
-  },
-  peerCalloutText: {
-    color: '#F8FAFC',
-    fontSize: 10,
-    fontWeight: '600',
-  },
-  peerCalloutDivider: {
-    color: '#475569',
-    fontSize: 10,
-  },
-  peerAvatarCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#10B981',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    overflow: 'hidden',
-  },
-  peerAvatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  peerAvatarText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  peerPinTip: {
-    width: 0,
-    height: 0,
-    backgroundColor: 'transparent',
-    borderStyle: 'solid',
-    borderLeftWidth: 5,
-    borderRightWidth: 5,
-    borderBottomWidth: 0,
-    borderTopWidth: 6,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: '#10B981',
   },
 });

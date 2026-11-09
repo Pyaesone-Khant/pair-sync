@@ -43,6 +43,7 @@ export interface HardwareLocationEngineDependencies {
   batteryModule?: IBatteryModule;
   signalingPort?: ISignalingPort;
   stateMachine?: LocationTrackingStateMachine;
+  platform?: string;
   onTelemetryUpdated?: (telemetry: {
     coordinate: { latitude: number; longitude: number };
     batteryPercent?: number | null;
@@ -61,6 +62,7 @@ export class HardwareLocationEngine {
   private batteryModule: IBatteryModule | null = null;
   private readonly signalingPort?: ISignalingPort;
   private readonly stateMachine: LocationTrackingStateMachine;
+  private readonly platform?: string;
   private readonly onTelemetryUpdated?: HardwareLocationEngineDependencies['onTelemetryUpdated'];
 
   private watchSubscription: { remove(): void } | null = null;
@@ -71,6 +73,7 @@ export class HardwareLocationEngine {
     if (deps.batteryModule) this.batteryModule = deps.batteryModule;
     this.signalingPort = deps.signalingPort;
     this.stateMachine = deps.stateMachine ?? new LocationTrackingStateMachine();
+    this.platform = deps.platform;
     this.onTelemetryUpdated = deps.onTelemetryUpdated;
   }
 
@@ -132,8 +135,11 @@ export class HardwareLocationEngine {
         console.warn('[HardwareLocationEngine] Background location permission skipped or denied:', bgErr);
       }
 
-      const updateInterval = this.stateMachine.getUpdateIntervalSeconds() * 1000;
+      const isAndroid = this.platform === 'android';
       const isHighAcc = this.stateMachine.isHighAccuracyGpsActive();
+      const baseInterval = this.stateMachine.getUpdateIntervalSeconds() * 1000;
+      const updateInterval = isAndroid ? Math.max(baseInterval, 10000) : baseInterval;
+      const distanceInterval = isAndroid ? 15 : (isHighAcc ? 5 : 25);
 
       // Immediately obtain cached/last-known position for instantaneous map centering (<50ms)
       if (typeof this.locationModule.getLastKnownPositionAsync === 'function') {
@@ -171,7 +177,7 @@ export class HardwareLocationEngine {
             ? this.locationModule.Accuracy.High
             : this.locationModule.Accuracy.Balanced,
           timeInterval: updateInterval,
-          distanceInterval: isHighAcc ? 5 : 25,
+          distanceInterval,
         },
         async (loc) => {
           await this.handleCoordinateUpdate(loc);
