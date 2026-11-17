@@ -1,6 +1,8 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Keyboard,
   LayoutChangeEvent,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -49,6 +51,7 @@ export interface TabBarOptions {
   hidden?: boolean;
   href?: string | null;
   title?: string;
+  tabBarHideOnKeyboard?: boolean;
   tabBarLabel?:
     | string
     | ((props: {
@@ -78,24 +81,28 @@ export type TabBarDescriptorMap = Record<
 >;
 
 /**
- * Navigation dispatcher contract required by {@link FloatingTabBar}.
+ * Event emitter contract passed to `<Tabs tabBar={...}>` in Expo Router SDK 58 (`BottomTabView`).
  */
-export interface TabBarNavigationHandle {
-  emit: (event: {
-    type: 'tabPress' | 'tabLongPress';
+export interface TabBarEmitter {
+  emit: ((event: {
+    type: 'tabPress';
     target: string;
-    canPreventDefault?: boolean;
-  }) => { defaultPrevented?: boolean };
-  navigate: (name: string, params?: object) => void;
+    canPreventDefault: true;
+  }) => { defaultPrevented?: boolean }) &
+    ((event: {
+      type: 'tabLongPress';
+      target: string;
+    }) => unknown);
 }
 
 /**
- * Structural prop contract for {@link FloatingTabBar}, compatible with Expo Router's `<Tabs tabBar={...}>`.
+ * Structural prop contract for {@link FloatingTabBar}, matching Expo Router v58 `<Tabs tabBar={...}>`.
  */
 export interface FloatingTabBarProps {
   state: TabBarNavigationState;
   descriptors: TabBarDescriptorMap;
-  navigation: TabBarNavigationHandle;
+  emitter: TabBarEmitter;
+  navigateToTab: (routeKey: string) => void;
   insets?: {
     top?: number;
     right?: number;
@@ -157,12 +164,30 @@ function resolveTabLabel(route: TabBarRouteItem, options?: TabBarOptions): strin
 export const FloatingTabBar = memo(function FloatingTabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
   insets,
 }: FloatingTabBarProps) {
   const [dimensions, setDimensions] = useState({ height: PILL_CONTAINER_HEIGHT, width: 0 });
+  const [isKeyboardShown, setIsKeyboardShown] = useState(false);
   const hasMeasuredRef = useRef(false);
   const tabPositionX = useSharedValue(0);
+
+  const focusedRouteKey = state.routes[state.index]?.key;
+  const hideOnKeyboard = Boolean(
+    focusedRouteKey && descriptors[focusedRouteKey]?.options?.tabBarHideOnKeyboard
+  );
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, () => setIsKeyboardShown(true));
+    const hideSub = Keyboard.addListener(hideEvent, () => setIsKeyboardShown(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const { visibleRoutes, activeVisibleIndex } = useMemo(
     () => resolveVisibleTabState(state, descriptors),
@@ -197,7 +222,7 @@ export const FloatingTabBar = memo(function FloatingTabBar({
     );
   }, []);
 
-  if (visibleRoutes.length === 0) {
+  if (visibleRoutes.length === 0 || (hideOnKeyboard && isKeyboardShown)) {
     return null;
   }
 
@@ -233,19 +258,19 @@ export const FloatingTabBar = memo(function FloatingTabBar({
           const badge = options?.tabBarBadge;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
 
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              navigateToTab(route.key);
             }
           };
 
           const onLongPress = () => {
-            navigation.emit({
+            emitter.emit({
               type: 'tabLongPress',
               target: route.key,
             });

@@ -2,7 +2,7 @@ import React, { useCallback } from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
-import { FloatingTabBar, FloatingTabBarProps } from '@/presentation/components/FloatingTabBar';
+import { FloatingTabBar } from '@/presentation/components/FloatingTabBar';
 import { useChatStore } from '@/presentation/stores/chat-store';
 
 interface AndroidTabSpec {
@@ -39,7 +39,13 @@ export default function AppTabs() {
 
   const renderTabBar = useCallback(
     (props: Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0]) => (
-      <FloatingTabBar {...(props as unknown as FloatingTabBarProps)} />
+      <FloatingTabBar
+        state={props.state}
+        descriptors={props.descriptors}
+        emitter={props.emitter}
+        navigateToTab={props.navigateToTab}
+        insets={props.insets}
+      />
     ),
     []
   );
