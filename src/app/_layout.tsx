@@ -5,8 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme, View, ActivityIndicator, StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AnimatedSplashOverlay } from '@/presentation/components/animated-icon';
+import AppTabs from '@/presentation/components/app-tabs';
 import PinpointScreen from '@/app/pinpoint';
 import { LoginScreen } from '@/presentation/screens/LoginScreen';
 import { CallModal } from '@/presentation/components/CallModal';
