@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { usePinpointStore } from '../presentation/stores/pinpoint-store';
 import { useLocationStore } from '../presentation/stores/location-store';
+import { DesignTokens } from '../constants/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -112,8 +113,8 @@ export default function PinpointScreen() {
         <Circle
           center={currentCoordinate}
           radius={radiusMeters}
-          fillColor="rgba(56, 189, 248, 0.22)"
-          strokeColor="#38BDF8"
+          fillColor={DesignTokens.colors.cyanTintStrong}
+          strokeColor={DesignTokens.colors.accentCyan}
           strokeWidth={2}
         />
 
@@ -121,7 +122,7 @@ export default function PinpointScreen() {
         <Marker
           coordinate={currentCoordinate}
           draggable
-          pinColor="#38BDF8"
+          pinColor={DesignTokens.colors.accentCyan}
           onDragEnd={(e) => {
             setCoordinate(e.nativeEvent.coordinate);
           }}
@@ -129,13 +130,13 @@ export default function PinpointScreen() {
       </MapView>
 
       {/* Floating Top Header */}
-      <View style={[styles.topHeader, { top: insets.top + 8 }]}>
+      <View style={[styles.topHeader, { top: insets.top + DesignTokens.spacing.md }]}>
         <TouchableOpacity
           style={styles.iconCircleBtn}
           onPress={handleClose}
           activeOpacity={0.7}
           accessibilityLabel="Back and Cancel">
-          <Ionicons name="chevron-back" size={22} color="#F8FAFC" />
+          <Ionicons name="chevron-back" size={22} color={DesignTokens.colors.textPrimary} />
         </TouchableOpacity>
 
         <View style={styles.headerTitleContainer}>
@@ -152,7 +153,7 @@ export default function PinpointScreen() {
           onPress={handleConfirm}
           activeOpacity={0.8}
           accessibilityLabel="Done">
-          <Ionicons name="checkmark" size={16} color="#0B0F17" />
+          <Ionicons name="checkmark" size={16} color={DesignTokens.colors.bgPrimary} />
           <Text style={styles.doneBtnText}>Done</Text>
         </TouchableOpacity>
       </View>
@@ -164,7 +165,7 @@ export default function PinpointScreen() {
           onPress={handleCenterOnMarker}
           activeOpacity={0.7}
           accessibilityLabel="Center on Marker">
-          <Ionicons name="locate" size={20} color="#38BDF8" />
+          <Ionicons name="locate" size={20} color={DesignTokens.colors.accentCyan} />
         </TouchableOpacity>
 
         {myTelemetry.coordinate && (
@@ -173,17 +174,17 @@ export default function PinpointScreen() {
             onPress={handleSnapToMyGPS}
             activeOpacity={0.7}
             accessibilityLabel="Snap to Current GPS">
-            <Ionicons name="navigate" size={18} color="#10B981" />
+            <Ionicons name="navigate" size={18} color={DesignTokens.colors.accentEmerald} />
           </TouchableOpacity>
         )}
       </View>
 
       {/* Floating Bottom Card */}
-      <View style={[styles.bottomCard, { bottom: insets.bottom + 12 }]}>
+      <View style={[styles.bottomCard, { bottom: insets.bottom + DesignTokens.spacing.base }]}>
         {/* Radius Header */}
         <View style={styles.radiusHeaderRow}>
           <View style={styles.radiusTitleLeft}>
-            <Ionicons name="radio-outline" size={16} color="#38BDF8" />
+            <Ionicons name="radio-outline" size={16} color={DesignTokens.colors.accentCyan} />
             <Text style={styles.radiusTitle}>Geofence Radius</Text>
           </View>
           <Text style={styles.radiusValueText}>{radiusMeters} meters</Text>
@@ -214,17 +215,17 @@ export default function PinpointScreen() {
         {/* Quick Gesture Guide Tips */}
         <View style={styles.guideRow}>
           <View style={styles.guideItem}>
-            <Ionicons name="finger-print-outline" size={13} color="#94A3B8" />
+            <Ionicons name="finger-print-outline" size={13} color={DesignTokens.colors.textSecondary} />
             <Text style={styles.guideText}>Tap to place</Text>
           </View>
           <Text style={styles.guideDivider}>•</Text>
           <View style={styles.guideItem}>
-            <Ionicons name="move" size={13} color="#94A3B8" />
+            <Ionicons name="move" size={13} color={DesignTokens.colors.textSecondary} />
             <Text style={styles.guideText}>Drag pin</Text>
           </View>
           <Text style={styles.guideDivider}>•</Text>
           <View style={styles.guideItem}>
-            <Ionicons name="expand-outline" size={13} color="#94A3B8" />
+            <Ionicons name="expand-outline" size={13} color={DesignTokens.colors.textSecondary} />
             <Text style={styles.guideText}>Pinch to zoom</Text>
           </View>
         </View>
@@ -235,7 +236,7 @@ export default function PinpointScreen() {
           onPress={handleConfirm}
           activeOpacity={0.8}
           accessibilityLabel="Confirm Geofence Perimeter">
-          <Ionicons name="shield-checkmark" size={18} color="#0B0F17" />
+          <Ionicons name="shield-checkmark" size={18} color={DesignTokens.colors.bgPrimary} />
           <Text style={styles.primaryConfirmBtnText}>Confirm Geofence Perimeter</Text>
         </TouchableOpacity>
       </View>
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
     zIndex: 99999,
   },
   map: {
@@ -262,18 +263,18 @@ const styles = StyleSheet.create({
   },
   topHeader: {
     position: 'absolute',
-    left: 16,
-    right: 16,
+    left: DesignTokens.spacing.xl,
+    right: DesignTokens.spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(15, 23, 42, 0.92)',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 22,
+    backgroundColor: DesignTokens.colors.overlayFloating,
+    paddingHorizontal: DesignTokens.spacing.base,
+    paddingVertical: DesignTokens.spacing.compact,
+    borderRadius: DesignTokens.radii.pill,
     borderWidth: 1,
-    borderColor: '#334155',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.borderFocus,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -282,60 +283,58 @@ const styles = StyleSheet.create({
   iconCircleBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.bgElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitleContainer: {
     flex: 1,
     alignItems: 'center',
-    marginHorizontal: 10,
+    marginHorizontal: DesignTokens.spacing.compact,
   },
   headerTitle: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: '700',
+    ...DesignTokens.typography.bodyBold,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.textPrimary,
   },
   headerSubtitle: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '500',
-    marginTop: 2,
+    ...DesignTokens.typography.meta,
+    color: DesignTokens.colors.accentCyan,
+    marginTop: DesignTokens.spacing.xxs,
   },
   doneBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#38BDF8',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    shadowColor: '#38BDF8',
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.accentCyan,
+    paddingHorizontal: DesignTokens.spacing.lg,
+    paddingVertical: DesignTokens.spacing.md,
+    borderRadius: DesignTokens.radii.xl,
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
   },
   doneBtnText: {
-    color: '#0B0F17',
-    fontSize: 14,
-    fontWeight: '700',
+    ...DesignTokens.typography.button,
+    color: DesignTokens.colors.bgPrimary,
   },
   floatingSideControls: {
     position: 'absolute',
-    right: 16,
-    gap: 10,
+    right: DesignTokens.spacing.xl,
+    gap: DesignTokens.spacing.compact,
   },
   sideFab: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(15, 23, 42, 0.92)',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.overlayFloating,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -343,14 +342,14 @@ const styles = StyleSheet.create({
   },
   bottomCard: {
     position: 'absolute',
-    left: 16,
-    right: 16,
-    backgroundColor: 'rgba(15, 23, 42, 0.94)',
-    borderRadius: 24,
+    left: DesignTokens.spacing.xl,
+    right: DesignTokens.spacing.xl,
+    backgroundColor: DesignTokens.colors.overlayFloatingStrong,
+    borderRadius: DesignTokens.radii.modal,
     borderWidth: 1,
-    borderColor: '#334155',
-    padding: 16,
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.borderFocus,
+    padding: DesignTokens.spacing.xl,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 14,
@@ -360,90 +359,88 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: DesignTokens.spacing.base,
   },
   radiusTitleLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: DesignTokens.spacing.sm,
   },
   radiusTitle: {
-    color: '#F8FAFC',
-    fontSize: 14,
-    fontWeight: '600',
+    ...DesignTokens.typography.label,
+    color: DesignTokens.colors.textPrimary,
   },
   radiusValueText: {
-    color: '#38BDF8',
-    fontSize: 14,
-    fontWeight: '700',
+    ...DesignTokens.typography.button,
+    color: DesignTokens.colors.accentCyan,
   },
   radiusChipsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 12,
+    gap: DesignTokens.spacing.md,
+    marginBottom: DesignTokens.spacing.base,
   },
   radiusChip: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 9,
-    backgroundColor: '#1E293B',
-    borderRadius: 12,
+    backgroundColor: DesignTokens.colors.bgElevated,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   radiusChipActive: {
-    backgroundColor: '#38BDF8',
-    borderColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.accentCyan,
+    borderColor: DesignTokens.colors.accentCyan,
   },
   radiusChipText: {
-    color: '#94A3B8',
-    fontSize: 13,
-    fontWeight: '600',
+    ...DesignTokens.typography.captionBold,
+    color: DesignTokens.colors.textSecondary,
   },
   radiusChipTextActive: {
-    color: '#0B0F17',
-    fontWeight: '700',
+    color: DesignTokens.colors.bgPrimary,
+    fontWeight: DesignTokens.typography.weights.bold,
   },
   guideRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 6,
-    marginBottom: 12,
+    gap: DesignTokens.spacing.md,
+    paddingVertical: DesignTokens.spacing.sm,
+    marginBottom: DesignTokens.spacing.base,
   },
   guideItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: DesignTokens.spacing.xs,
   },
   guideText: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '500',
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.medium,
+    color: DesignTokens.colors.textSecondary,
   },
   guideDivider: {
-    color: '#475569',
-    fontSize: 10,
+    ...DesignTokens.typography.micro,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textDim,
   },
   primaryConfirmBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#38BDF8',
-    paddingVertical: 14,
-    borderRadius: 16,
-    shadowColor: '#38BDF8',
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.accentCyan,
+    paddingVertical: DesignTokens.spacing.lg,
+    borderRadius: DesignTokens.radii.card,
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
   },
   primaryConfirmBtnText: {
-    color: '#0B0F17',
-    fontSize: 15,
-    fontWeight: '700',
+    ...DesignTokens.typography.bodyBold,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.bgPrimary,
   },
 });

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Marker } from 'react-native-maps';
+import { DesignTokens } from '../../constants/theme';
 import { GeographicCoordinate } from '../../domain/places/place';
 
 export interface UserMarkerProps {
@@ -46,23 +47,22 @@ const styles = StyleSheet.create({
   userPulseRing: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(56, 189, 248, 0.25)',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.cyanBorderSoft,
     position: 'absolute',
   },
   userDot: {
     width: 22,
     height: 22,
-    borderRadius: 11,
-    backgroundColor: '#38BDF8',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentCyan,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: DesignTokens.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
   markerText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#0B0F17',
+    ...DesignTokens.typography.tiny,
+    color: DesignTokens.colors.bgPrimary,
   },
 });

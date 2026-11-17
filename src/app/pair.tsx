@@ -37,6 +37,7 @@ import {
 import { QRCodeDisplay } from "../presentation/components/QRCodeDisplay";
 import { usePairStore } from "../presentation/stores/pair-store";
 import { computeSafetyNumber } from "../presentation/utils/safety-number";
+import { DesignTokens } from "../constants/theme";
 
 export default function PairingScreen() {
 	const insets = useSafeAreaInsets();
@@ -487,7 +488,11 @@ export default function PairingScreen() {
 										: "radio-outline"
 								}
 								size={11}
-								color={isPaired ? "#10B981" : "#38BDF8"}
+								color={
+									isPaired
+										? DesignTokens.colors.accentEmerald
+										: DesignTokens.colors.accentCyan
+								}
 							/>
 							<Text
 								style={[
@@ -516,7 +521,9 @@ export default function PairingScreen() {
 							name="qr-code-outline"
 							size={15}
 							color={
-								activeTab === "myCode" ? "#38BDF8" : "#94A3B8"
+								activeTab === "myCode"
+									? DesignTokens.colors.accentCyan
+									: DesignTokens.colors.textSecondary
 							}
 						/>
 						<Text
@@ -541,7 +548,9 @@ export default function PairingScreen() {
 							name="scan-outline"
 							size={15}
 							color={
-								activeTab === "scanner" ? "#38BDF8" : "#94A3B8"
+								activeTab === "scanner"
+									? DesignTokens.colors.accentCyan
+									: DesignTokens.colors.textSecondary
 							}
 						/>
 						<Text
@@ -559,7 +568,12 @@ export default function PairingScreen() {
 				<ScrollView
 					contentContainerStyle={[
 						styles.scrollContent,
-						{ paddingBottom: Math.max(insets.bottom + 16, 24) },
+						{
+							paddingBottom: Math.max(
+								insets.bottom + DesignTokens.spacing.xl,
+								DesignTokens.spacing.xxxl,
+							),
+						},
 					]}
 					showsVerticalScrollIndicator={false}
 					alwaysBounceVertical={activeTab === "myCode"}
@@ -568,8 +582,8 @@ export default function PairingScreen() {
 							<RefreshControl
 								refreshing={isRefreshing}
 								onRefresh={() => refreshPayload(false)}
-								tintColor="#38BDF8"
-								colors={["#38BDF8"]}
+								tintColor={DesignTokens.colors.accentCyan}
+								colors={[DesignTokens.colors.accentCyan]}
 							/>
 						) : undefined
 					}
@@ -590,7 +604,7 @@ export default function PairingScreen() {
 									) : (
 										<ActivityIndicator
 											size="large"
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 									)}
 									{isRefreshing && inviteUrl && (
@@ -600,7 +614,7 @@ export default function PairingScreen() {
 										>
 											<ActivityIndicator
 												size="large"
-												color="#38BDF8"
+												color={DesignTokens.colors.accentCyan}
 											/>
 										</View>
 									)}
@@ -616,7 +630,7 @@ export default function PairingScreen() {
 									<Ionicons
 										name="shield-checkmark-outline"
 										size={14}
-										color="#10B981"
+										color={DesignTokens.colors.accentEmerald}
 									/>
 									<Text style={styles.safetyLabel}>
 										Safety Number
@@ -636,7 +650,7 @@ export default function PairingScreen() {
 									<Ionicons
 										name="share-social-outline"
 										size={16}
-										color="#0B0F17"
+										color={DesignTokens.colors.bgPrimary}
 									/>
 									<Text style={styles.copyLinkText}>
 										Share Invite Link
@@ -651,7 +665,7 @@ export default function PairingScreen() {
 									<Ionicons
 										name="copy-outline"
 										size={16}
-										color="#38BDF8"
+										color={DesignTokens.colors.accentCyan}
 									/>
 									<Text style={styles.copySecondaryBtnText}>
 										Copy Link
@@ -669,7 +683,7 @@ export default function PairingScreen() {
 									<Ionicons
 										name="link-outline"
 										size={16}
-										color="#EF4444"
+										color={DesignTokens.colors.accentDanger}
 									/>
 									<Text style={styles.unpairBtnText}>
 										Unpair Device
@@ -699,7 +713,7 @@ export default function PairingScreen() {
 											<Ionicons
 												name="camera-outline"
 												size={40}
-												color="#64748B"
+												color={DesignTokens.colors.textMuted}
 											/>
 											<Text style={styles.permissionText}>
 												Camera access required to scan
@@ -731,7 +745,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="scan-outline"
 											size={48}
-											color="rgba(56, 189, 248, 0.5)"
+											color={DesignTokens.colors.cyanBorderStrong}
 										/>
 									)}
 								</View>
@@ -743,7 +757,7 @@ export default function PairingScreen() {
 									<Ionicons
 										name="cloud-download-outline"
 										size={16}
-										color="#38BDF8"
+										color={DesignTokens.colors.accentCyan}
 									/>
 									<Text style={styles.remoteTitle}>
 										Remote Pairing (Not Together)
@@ -765,7 +779,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="images-outline"
 											size={17}
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 										<Text style={styles.importBtnText}>
 											Photos
@@ -781,7 +795,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="folder-open-outline"
 											size={17}
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 										<Text style={styles.importBtnText}>
 											Files
@@ -797,7 +811,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="clipboard-outline"
 											size={17}
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 										<Text style={styles.importBtnText}>
 											Paste
@@ -809,7 +823,7 @@ export default function PairingScreen() {
 									<View style={styles.importingOverlay}>
 										<ActivityIndicator
 											size="small"
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 										<Text style={styles.importingText}>
 											Decoding QR code from image...
@@ -824,7 +838,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="checkmark-circle"
 											size={20}
-											color="#10B981"
+											color={DesignTokens.colors.accentEmerald}
 										/>
 										<View style={styles.pairedTextCol}>
 											<Text style={styles.pairedTitle}>
@@ -845,7 +859,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="trash-outline"
 											size={15}
-											color="#EF4444"
+											color={DesignTokens.colors.accentDanger}
 										/>
 										<Text
 											style={
@@ -866,7 +880,7 @@ export default function PairingScreen() {
 										<Ionicons
 											name="refresh-outline"
 											size={16}
-											color="#38BDF8"
+											color={DesignTokens.colors.accentCyan}
 										/>
 										<Text style={styles.rescanBtnText}>
 											Scan Again
@@ -885,15 +899,15 @@ export default function PairingScreen() {
 const styles = StyleSheet.create({
 	safeArea: {
 		flex: 1,
-		backgroundColor: "#0B0F17",
+		backgroundColor: DesignTokens.colors.bgPrimary,
 	},
 	container: {
 		flex: 1,
 	},
 	header: {
-		paddingHorizontal: 20,
-		paddingTop: 16,
-		paddingBottom: 12,
+		paddingHorizontal: DesignTokens.spacing.xxl,
+		paddingTop: DesignTokens.spacing.xl,
+		paddingBottom: DesignTokens.spacing.base,
 	},
 	headerTitleRow: {
 		flexDirection: "row",
@@ -902,106 +916,102 @@ const styles = StyleSheet.create({
 	},
 	titleContainer: {
 		flex: 1,
-		marginRight: 12,
+		marginRight: DesignTokens.spacing.base,
 	},
 	title: {
-		color: "#F8FAFC",
-		fontSize: 22,
-		fontWeight: "700",
-		letterSpacing: -0.5,
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.screenTitle,
 	},
 	bondBadge: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 4,
-		paddingHorizontal: 10,
+		gap: DesignTokens.spacing.xs,
+		paddingHorizontal: DesignTokens.spacing.compact,
 		paddingVertical: 5,
-		borderRadius: 10,
+		borderRadius: DesignTokens.radii.md,
 		borderWidth: 1,
 	},
 	bondBadgeActive: {
-		backgroundColor: "rgba(16, 185, 129, 0.15)",
-		borderColor: "#10B981",
+		backgroundColor: DesignTokens.colors.emeraldTintMedium,
+		borderColor: DesignTokens.colors.accentEmerald,
 	},
 	bondBadgeInactive: {
-		backgroundColor: "rgba(56, 189, 248, 0.1)",
-		borderColor: "#38BDF8",
+		backgroundColor: DesignTokens.colors.cyanTint,
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	bondBadgeText: {
-		fontSize: 11,
-		fontWeight: "600",
+		...DesignTokens.typography.badge,
 	},
 	bondBadgeTextActive: {
-		color: "#10B981",
+		color: DesignTokens.colors.accentEmerald,
 	},
 	bondBadgeTextInactive: {
-		color: "#38BDF8",
+		color: DesignTokens.colors.accentCyan,
 	},
 	tabSwitcher: {
 		flexDirection: "row",
-		backgroundColor: "#151B26",
-		marginHorizontal: 16,
-		marginTop: 6,
-		marginBottom: 14,
-		borderRadius: 12,
-		padding: 4,
+		backgroundColor: DesignTokens.colors.bgCard,
+		marginHorizontal: DesignTokens.spacing.xl,
+		marginTop: DesignTokens.spacing.sm,
+		marginBottom: DesignTokens.spacing.lg,
+		borderRadius: DesignTokens.radii.base,
+		padding: DesignTokens.spacing.xs,
 		borderWidth: 1,
-		borderColor: "#232B3A",
+		borderColor: DesignTokens.colors.borderSubtle,
 	},
 	switchBtn: {
 		flex: 1,
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 6,
+		gap: DesignTokens.spacing.sm,
 		paddingVertical: 9,
-		borderRadius: 9,
+		borderRadius: DesignTokens.radii.sm,
 	},
 	switchBtnActive: {
-		backgroundColor: "#1E293B",
+		backgroundColor: DesignTokens.colors.bgElevated,
 		borderWidth: 1,
-		borderColor: "#334155",
+		borderColor: DesignTokens.colors.borderFocus,
 	},
 	switchBtnText: {
-		color: "#94A3B8",
-		fontSize: 13,
-		fontWeight: "500",
+		color: DesignTokens.colors.textSecondary,
+		...DesignTokens.typography.caption,
 	},
 	switchBtnTextActive: {
-		color: "#38BDF8",
-		fontWeight: "600",
+		color: DesignTokens.colors.accentCyan,
+		fontWeight: DesignTokens.typography.weights.semibold,
 	},
 	scrollContent: {
-		paddingHorizontal: 16,
-		paddingBottom: 20,
+		paddingHorizontal: DesignTokens.spacing.xl,
+		paddingBottom: DesignTokens.spacing.xxl,
 	},
 	codeContainer: {
 		alignItems: "center",
 	},
 	qrCard: {
 		width: "100%",
-		backgroundColor: "#151B26",
-		borderRadius: 18,
-		padding: 20,
+		backgroundColor: DesignTokens.colors.bgCard,
+		borderRadius: DesignTokens.radii.xl,
+		padding: DesignTokens.spacing.xxl,
 		alignItems: "center",
 		borderWidth: 1,
-		borderColor: "#232B3A",
-		marginBottom: 12,
-		shadowColor: "#000",
+		borderColor: DesignTokens.colors.borderSubtle,
+		marginBottom: DesignTokens.spacing.base,
+		shadowColor: DesignTokens.colors.black,
 		shadowOffset: { width: 0, height: 4 },
 		shadowOpacity: 0.25,
 		shadowRadius: 8,
 	},
 	qrWhiteTile: {
-		backgroundColor: "#FFFFFF",
-		borderRadius: 16,
-		padding: 12,
+		backgroundColor: DesignTokens.colors.white,
+		borderRadius: DesignTokens.radii.card,
+		padding: DesignTokens.spacing.base,
 		width: 220,
 		height: 220,
 		justifyContent: "center",
 		alignItems: "center",
-		marginVertical: 10,
-		shadowColor: "#38BDF8",
+		marginVertical: DesignTokens.spacing.compact,
+		shadowColor: DesignTokens.colors.accentCyan,
 		shadowOpacity: 0.2,
 		shadowRadius: 10,
 		position: "relative",
@@ -1013,298 +1023,293 @@ const styles = StyleSheet.create({
 		right: 0,
 		bottom: 0,
 		left: 0,
-		backgroundColor: "rgba(11, 15, 23, 0.72)",
+		backgroundColor: DesignTokens.colors.overlayDark,
 		justifyContent: "center",
 		alignItems: "center",
-		borderRadius: 16,
+		borderRadius: DesignTokens.radii.card,
 	},
 	qrImage: {
 		width: 200,
 		height: 200,
 	},
 	qrLabel: {
-		color: "#F8FAFC",
-		fontSize: 16,
-		fontWeight: "700",
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.bodyLg,
+		fontWeight: DesignTokens.typography.weights.bold,
 		letterSpacing: -0.3,
 	},
 	qrExpiryHint: {
-		color: "#64748B",
-		fontSize: 11,
-		marginTop: 6,
+		color: DesignTokens.colors.textMuted,
+		...DesignTokens.typography.badge,
+		fontWeight: DesignTokens.typography.weights.regular,
+		marginTop: DesignTokens.spacing.sm,
 		textAlign: "center",
 	},
 	safetyCard: {
-		backgroundColor: "#151B26",
-		borderRadius: 18,
-		padding: 16,
+		backgroundColor: DesignTokens.colors.bgCard,
+		borderRadius: DesignTokens.radii.xl,
+		padding: DesignTokens.spacing.xl,
 		width: "100%",
 		borderWidth: 1,
-		borderColor: "#232B3A",
+		borderColor: DesignTokens.colors.borderSubtle,
 		alignItems: "center",
-		marginBottom: 14,
+		marginBottom: DesignTokens.spacing.lg,
 	},
 	safetyHeaderRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 6,
-		marginBottom: 4,
+		gap: DesignTokens.spacing.sm,
+		marginBottom: DesignTokens.spacing.xs,
 	},
 	safetyLabel: {
-		color: "#94A3B8",
-		fontSize: 11,
+		color: DesignTokens.colors.textSecondary,
+		fontSize: DesignTokens.typography.badge.fontSize,
 		textTransform: "uppercase",
 		letterSpacing: 0.5,
-		fontWeight: "600",
+		fontWeight: DesignTokens.typography.weights.semibold,
 	},
 	safetyNumber: {
-		color: "#38BDF8",
-		fontSize: 17,
-		fontWeight: "700",
+		color: DesignTokens.colors.accentCyan,
+		...DesignTokens.typography.cardTitle,
+		fontWeight: DesignTokens.typography.weights.bold,
 		letterSpacing: 1.5,
-		marginVertical: 6,
+		marginVertical: DesignTokens.spacing.sm,
 		fontVariant: ["tabular-nums"],
 	},
 	shareButtonsContainer: {
 		width: "100%",
 		flexDirection: "row",
-		gap: 10,
-		marginTop: 4,
+		gap: DesignTokens.spacing.compact,
+		marginTop: DesignTokens.spacing.xs,
 	},
 	copyLinkBtn: {
 		flex: 1,
-		backgroundColor: "#38BDF8",
+		backgroundColor: DesignTokens.colors.accentCyan,
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 6,
-		paddingVertical: 13,
-		borderRadius: 12,
-		shadowColor: "#38BDF8",
+		gap: DesignTokens.spacing.sm,
+		paddingVertical: DesignTokens.spacing.base,
+		borderRadius: DesignTokens.radii.base,
+		shadowColor: DesignTokens.colors.accentCyan,
 		shadowOffset: { width: 0, height: 2 },
 		shadowOpacity: 0.25,
 		shadowRadius: 6,
 	},
 	copyLinkText: {
-		color: "#0B0F17",
-		fontSize: 13,
-		fontWeight: "700",
+		color: DesignTokens.colors.bgPrimary,
+		...DesignTokens.typography.captionBold,
+		fontWeight: DesignTokens.typography.weights.bold,
 	},
 	copySecondaryBtn: {
 		flex: 1,
-		backgroundColor: "#1E293B",
+		backgroundColor: DesignTokens.colors.bgElevated,
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 6,
-		paddingVertical: 13,
-		borderRadius: 12,
+		gap: DesignTokens.spacing.sm,
+		paddingVertical: DesignTokens.spacing.base,
+		borderRadius: DesignTokens.radii.base,
 		borderWidth: 1,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	copySecondaryBtnText: {
-		color: "#38BDF8",
-		fontSize: 13,
-		fontWeight: "700",
+		color: DesignTokens.colors.accentCyan,
+		...DesignTokens.typography.captionBold,
+		fontWeight: DesignTokens.typography.weights.bold,
 	},
 	unpairBtn: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 8,
+		gap: DesignTokens.spacing.md,
 		width: "100%",
-		paddingVertical: 13,
-		borderRadius: 12,
+		paddingVertical: DesignTokens.spacing.base,
+		borderRadius: DesignTokens.radii.base,
 		borderWidth: 1,
-		borderColor: "rgba(239, 68, 68, 0.3)",
-		backgroundColor: "rgba(239, 68, 68, 0.08)",
-		marginTop: 10,
+		borderColor: DesignTokens.colors.dangerBorderStrong,
+		backgroundColor: DesignTokens.colors.dangerTintSubtle,
+		marginTop: DesignTokens.spacing.compact,
 	},
 	unpairBtnText: {
-		color: "#EF4444",
-		fontSize: 14,
-		fontWeight: "600",
+		color: DesignTokens.colors.accentDanger,
+		...DesignTokens.typography.label,
 	},
 	scannerContainer: {
 		alignItems: "center",
 	},
 	viewfinderCard: {
 		width: "100%",
-		backgroundColor: "#151B26",
-		borderRadius: 18,
-		padding: 20,
+		backgroundColor: DesignTokens.colors.bgCard,
+		borderRadius: DesignTokens.radii.xl,
+		padding: DesignTokens.spacing.xxl,
 		alignItems: "center",
 		borderWidth: 1,
-		borderColor: "#232B3A",
-		marginBottom: 16,
+		borderColor: DesignTokens.colors.borderSubtle,
+		marginBottom: DesignTokens.spacing.xl,
 	},
 	viewfinderBox: {
 		width: 250,
 		height: 250,
-		backgroundColor: "#0B0F17",
-		borderRadius: 16,
+		backgroundColor: DesignTokens.colors.bgPrimary,
+		borderRadius: DesignTokens.radii.card,
 		position: "relative",
 		justifyContent: "center",
 		alignItems: "center",
 		overflow: "hidden",
 		borderWidth: 1,
-		borderColor: "#232B3A",
+		borderColor: DesignTokens.colors.borderSubtle,
 	},
 	permissionPrompt: {
 		alignItems: "center",
-		paddingHorizontal: 20,
-		gap: 8,
+		paddingHorizontal: DesignTokens.spacing.xxl,
+		gap: DesignTokens.spacing.md,
 	},
 	permissionText: {
-		color: "#94A3B8",
-		fontSize: 12,
+		color: DesignTokens.colors.textSecondary,
+		...DesignTokens.typography.screenSubtitle,
 		textAlign: "center",
 		lineHeight: 16,
 	},
 	permissionBtn: {
-		backgroundColor: "#1E293B",
-		paddingHorizontal: 14,
+		backgroundColor: DesignTokens.colors.bgElevated,
+		paddingHorizontal: DesignTokens.spacing.lg,
 		paddingVertical: 7,
-		borderRadius: 8,
+		borderRadius: DesignTokens.radii.sm,
 		borderWidth: 1,
-		borderColor: "#38BDF8",
-		marginTop: 4,
+		borderColor: DesignTokens.colors.accentCyan,
+		marginTop: DesignTokens.spacing.xs,
 	},
 	permissionBtnText: {
-		color: "#38BDF8",
-		fontSize: 12,
-		fontWeight: "600",
+		color: DesignTokens.colors.accentCyan,
+		...DesignTokens.typography.metaBold,
 	},
 	viewfinderCornerTL: {
 		position: "absolute",
-		top: 12,
-		left: 12,
+		top: DesignTokens.spacing.base,
+		left: DesignTokens.spacing.base,
 		width: 24,
 		height: 24,
 		borderTopWidth: 3,
 		borderLeftWidth: 3,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	viewfinderCornerTR: {
 		position: "absolute",
-		top: 12,
-		right: 12,
+		top: DesignTokens.spacing.base,
+		right: DesignTokens.spacing.base,
 		width: 24,
 		height: 24,
 		borderTopWidth: 3,
 		borderRightWidth: 3,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	viewfinderCornerBL: {
 		position: "absolute",
-		bottom: 12,
-		left: 12,
+		bottom: DesignTokens.spacing.base,
+		left: DesignTokens.spacing.base,
 		width: 24,
 		height: 24,
 		borderBottomWidth: 3,
 		borderLeftWidth: 3,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	viewfinderCornerBR: {
 		position: "absolute",
-		bottom: 12,
-		right: 12,
+		bottom: DesignTokens.spacing.base,
+		right: DesignTokens.spacing.base,
 		width: 24,
 		height: 24,
 		borderBottomWidth: 3,
 		borderRightWidth: 3,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	pairedCard: {
 		width: "100%",
-		backgroundColor: "#151B26",
-		borderRadius: 16,
-		padding: 18,
+		backgroundColor: DesignTokens.colors.bgCard,
+		borderRadius: DesignTokens.radii.card,
+		padding: DesignTokens.spacing.card,
 		borderWidth: 1,
-		borderColor: "#232B3A",
-		gap: 14,
+		borderColor: DesignTokens.colors.borderSubtle,
+		gap: DesignTokens.spacing.lg,
 	},
 	pairedRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
+		gap: DesignTokens.spacing.base,
 	},
 	pairedTextCol: {
 		flex: 1,
 	},
 	pairedTitle: {
-		color: "#F8FAFC",
-		fontSize: 15,
-		fontWeight: "600",
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.bodyBold,
 	},
 	pairedSubtitle: {
-		color: "#94A3B8",
-		fontSize: 12,
-		marginTop: 2,
+		color: DesignTokens.colors.textSecondary,
+		...DesignTokens.typography.screenSubtitle,
+		marginTop: DesignTokens.spacing.xxs,
 	},
 	unpairSecondaryBtn: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 6,
-		paddingVertical: 10,
-		borderRadius: 10,
-		backgroundColor: "rgba(239, 68, 68, 0.1)",
+		gap: DesignTokens.spacing.sm,
+		paddingVertical: DesignTokens.spacing.compact,
+		borderRadius: DesignTokens.radii.md,
+		backgroundColor: DesignTokens.colors.dangerTintLight,
 		borderWidth: 1,
-		borderColor: "rgba(239, 68, 68, 0.25)",
+		borderColor: DesignTokens.colors.dangerBorder,
 	},
 	unpairSecondaryBtnText: {
-		color: "#EF4444",
-		fontSize: 13,
-		fontWeight: "600",
+		color: DesignTokens.colors.accentDanger,
+		...DesignTokens.typography.captionBold,
 	},
 	rescanBtn: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 8,
+		gap: DesignTokens.spacing.md,
 		width: "100%",
-		paddingVertical: 12,
-		borderRadius: 12,
-		backgroundColor: "#1E293B",
+		paddingVertical: DesignTokens.spacing.base,
+		borderRadius: DesignTokens.radii.base,
+		backgroundColor: DesignTokens.colors.bgElevated,
 		borderWidth: 1,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 	rescanBtnText: {
-		color: "#38BDF8",
-		fontSize: 14,
-		fontWeight: "600",
+		color: DesignTokens.colors.accentCyan,
+		...DesignTokens.typography.label,
 	},
 	remotePairingCard: {
 		width: "100%",
-		backgroundColor: "#151B26",
-		borderRadius: 18,
-		padding: 16,
+		backgroundColor: DesignTokens.colors.bgCard,
+		borderRadius: DesignTokens.radii.xl,
+		padding: DesignTokens.spacing.xl,
 		borderWidth: 1,
-		borderColor: "#232B3A",
-		marginBottom: 16,
+		borderColor: DesignTokens.colors.borderSubtle,
+		marginBottom: DesignTokens.spacing.xl,
 	},
 	remoteHeaderRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 8,
-		marginBottom: 6,
+		gap: DesignTokens.spacing.md,
+		marginBottom: DesignTokens.spacing.sm,
 	},
 	remoteTitle: {
-		color: "#F8FAFC",
-		fontSize: 14,
-		fontWeight: "700",
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.button,
 		letterSpacing: -0.2,
 	},
 	remoteSubtitle: {
-		color: "#94A3B8",
-		fontSize: 12,
+		color: DesignTokens.colors.textSecondary,
+		...DesignTokens.typography.screenSubtitle,
 		lineHeight: 17,
-		marginBottom: 14,
+		marginBottom: DesignTokens.spacing.lg,
 	},
 	importButtonsRow: {
 		flexDirection: "row",
-		gap: 10,
+		gap: DesignTokens.spacing.compact,
 		width: "100%",
 	},
 	importBtn: {
@@ -1312,31 +1317,29 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 6,
-		backgroundColor: "#1E293B",
+		gap: DesignTokens.spacing.sm,
+		backgroundColor: DesignTokens.colors.bgElevated,
 		paddingVertical: 11,
-		borderRadius: 10,
+		borderRadius: DesignTokens.radii.md,
 		borderWidth: 1,
-		borderColor: "rgba(56, 189, 248, 0.3)",
+		borderColor: DesignTokens.colors.cyanBorder,
 	},
 	importBtnText: {
-		color: "#F8FAFC",
-		fontSize: 13,
-		fontWeight: "600",
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.captionBold,
 	},
 	importingOverlay: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 8,
-		marginTop: 12,
-		paddingVertical: 8,
-		backgroundColor: "rgba(56, 189, 248, 0.08)",
-		borderRadius: 8,
+		gap: DesignTokens.spacing.md,
+		marginTop: DesignTokens.spacing.base,
+		paddingVertical: DesignTokens.spacing.md,
+		backgroundColor: DesignTokens.colors.cyanTintSubtle,
+		borderRadius: DesignTokens.radii.sm,
 	},
 	importingText: {
-		color: "#38BDF8",
-		fontSize: 12,
-		fontWeight: "500",
+		color: DesignTokens.colors.accentCyan,
+		...DesignTokens.typography.meta,
 	},
 });

@@ -315,7 +315,7 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },

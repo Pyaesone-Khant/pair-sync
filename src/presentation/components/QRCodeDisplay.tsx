@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
+import { DesignTokens } from '../../constants/theme';
 import { generateQrSpans } from '../utils/qr-matrix';
 
 export interface QRCodeDisplayProps {
@@ -19,8 +20,8 @@ export interface QRCodeDisplayProps {
 export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({
   value,
   size = 220,
-  backgroundColor = '#FFFFFF',
-  color = '#0B0F17',
+  backgroundColor = DesignTokens.colors.white,
+  color = DesignTokens.colors.bgPrimary,
   margin = 2,
 }) => {
   const { rows, moduleSize, totalDimension } = useMemo(() => {
@@ -64,12 +65,12 @@ export const QRCodeDisplay: React.FC<QRCodeDisplayProps> = ({
 
 const styles = StyleSheet.create({
   wrapper: {
-    borderRadius: 8,
+    borderRadius: DesignTokens.radii.sm,
     overflow: 'hidden',
     justifyContent: 'center',
     alignItems: 'center',
   },
   fallbackBox: {
-    borderRadius: 8,
+    borderRadius: DesignTokens.radii.sm,
   },
 });

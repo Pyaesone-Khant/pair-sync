@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { getSupabaseAuthService } from '@/infrastructure/auth/supabase-auth-service';
 import { useAuthStore } from '@/presentation/stores/auth-store';
+import { DesignTokens } from '@/constants/theme';
 
 /**
  * OAuth Redirect Callback Handler (ADR 0006)
@@ -45,7 +46,7 @@ export default function AuthCallback() {
 
   return (
     <View style={styles.container}>
-      <ActivityIndicator size="large" color="#38BDF8" />
+      <ActivityIndicator size="large" color={DesignTokens.colors.accentCyan} />
       <Text style={styles.text}>Completing sign in...</Text>
     </View>
   );
@@ -54,14 +55,14 @@ export default function AuthCallback() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   text: {
-    color: '#94A3B8',
-    fontSize: 14,
-    fontWeight: '500',
+    ...DesignTokens.typography.label,
+    fontWeight: DesignTokens.typography.weights.medium,
+    color: DesignTokens.colors.textSecondary,
   },
 });

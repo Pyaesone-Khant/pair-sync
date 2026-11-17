@@ -183,7 +183,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     <Text style={styles.remotePartnerName}>{partnerName}</Text>
 
                     <View style={styles.camMutedBadge}>
-                      <Ionicons name="videocam-off" size={14} color="#F59E0B" />
+                      <Ionicons name="videocam-off" size={14} color={DesignTokens.colors.accentAmber} />
                       <Text style={styles.camMutedText}>Partner turned off camera</Text>
                     </View>
 
@@ -212,7 +212,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     <Text style={styles.remotePartnerName}>{partnerName}</Text>
 
                     <View style={styles.hdStreamBadge}>
-                      <ActivityIndicator size="small" color="#38BDF8" style={{ marginRight: 6 }} />
+                      <ActivityIndicator size="small" color={DesignTokens.colors.accentCyan} style={{ marginRight: DesignTokens.spacing.sm }} />
                       <Text style={styles.hdStreamText}>
                         {status === 'connected' ? 'Connecting video stream...' : 'Calling partner...'}
                       </Text>
@@ -231,13 +231,13 @@ export const CallModal: React.FC<CallModalProps> = ({
               <View style={styles.videoDurationPill}>
                 {status === 'outgoing_ringing' && (
                   <>
-                    <Ionicons name="radio" size={13} color="#38BDF8" />
+                    <Ionicons name="radio" size={13} color={DesignTokens.colors.accentCyan} />
                     <Text style={styles.videoDurationText}>Calling partner...</Text>
                   </>
                 )}
                 {status === 'incoming_ringing' && (
                   <>
-                    <Ionicons name="videocam" size={13} color="#10B981" />
+                    <Ionicons name="videocam" size={13} color={DesignTokens.colors.accentEmerald} />
                     <Text style={styles.videoDurationText}>Incoming Video Call</Text>
                   </>
                 )}
@@ -274,7 +274,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                       onPress={switchCamera}
                       activeOpacity={0.8}
                       accessibilityLabel="Flip selfie camera">
-                      <Ionicons name="camera-reverse-outline" size={14} color="#FFFFFF" />
+                      <Ionicons name="camera-reverse-outline" size={14} color={DesignTokens.colors.white} />
                     </TouchableOpacity>
                   </>
                 ) : (
@@ -282,7 +282,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                     <Ionicons
                       name="videocam-off"
                       size={22}
-                      color="#64748B"
+                      color={DesignTokens.colors.textMuted}
                     />
                     <Text style={styles.pipCameraOffText}>
                       Cam Off
@@ -344,7 +344,7 @@ export const CallModal: React.FC<CallModalProps> = ({
         )}
 
         {/* Bottom Call Controls */}
-        <View style={[styles.bottomControls, { paddingBottom: Math.max(insets.bottom + 16, 28) }]}>
+        <View style={[styles.bottomControls, { paddingBottom: Math.max(insets.bottom + DesignTokens.spacing.xl, 28) }]}>
           {status === 'incoming_ringing' ? (
             <View style={styles.ringingActionsRow}>
               <TouchableOpacity
@@ -352,7 +352,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 onPress={handleEndOrDecline}
                 activeOpacity={0.8}
                 accessibilityLabel="Decline Call">
-                <Ionicons name="close" size={32} color="#FFFFFF" />
+                <Ionicons name="close" size={32} color={DesignTokens.colors.white} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -360,7 +360,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 onPress={handleAnswer}
                 activeOpacity={0.8}
                 accessibilityLabel="Accept Call">
-                <Ionicons name="call" size={30} color="#FFFFFF" />
+                <Ionicons name="call" size={30} color={DesignTokens.colors.white} />
               </TouchableOpacity>
             </View>
           ) : isVideo ? (
@@ -373,7 +373,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 activeOpacity={0.7}
                 disabled={status === 'ended' || isVideoMuted}
                 accessibilityLabel="Flip Camera">
-                <Ionicons name="camera-reverse-outline" size={22} color="#F8FAFC" />
+                <Ionicons name="camera-reverse-outline" size={22} color={DesignTokens.colors.textPrimary} />
                 <Text style={styles.controlBtnLabel}>Flip</Text>
               </TouchableOpacity>
 
@@ -390,7 +390,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name={isVideoMuted ? 'videocam-off' : 'videocam'}
                   size={22}
-                  color={isVideoMuted ? '#EF4444' : '#38BDF8'}
+                  color={isVideoMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.accentCyan}
                 />
                 <Text style={styles.controlBtnLabel}>
                   {isVideoMuted ? 'Video Off' : 'Video On'}
@@ -407,7 +407,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name="call"
                   size={28}
-                  color="#FFFFFF"
+                  color={DesignTokens.colors.white}
                   style={{ transform: [{ rotate: '135deg' }] }}
                 />
               </TouchableOpacity>
@@ -425,7 +425,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name={isAudioMuted ? 'mic-off' : 'mic'}
                   size={22}
-                  color={isAudioMuted ? '#EF4444' : '#F8FAFC'}
+                  color={isAudioMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.textPrimary}
                 />
                 <Text style={styles.controlBtnLabel}>
                   {isAudioMuted ? 'Muted' : 'Mic'}
@@ -445,7 +445,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name={isSpeakerOn ? 'volume-high' : 'volume-medium-outline'}
                   size={22}
-                  color={isSpeakerOn ? DesignTokens.colors.accentCyan : '#F8FAFC'}
+                  color={isSpeakerOn ? DesignTokens.colors.accentCyan : DesignTokens.colors.textPrimary}
                 />
                 <Text style={styles.controlBtnLabel}>Speaker</Text>
               </TouchableOpacity>
@@ -466,7 +466,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name={isAudioMuted ? 'mic-off' : 'mic'}
                   size={24}
-                  color={isAudioMuted ? '#EF4444' : '#F8FAFC'}
+                  color={isAudioMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.textPrimary}
                 />
                 <Text style={styles.controlBtnLabel}>
                   {isAudioMuted ? 'Muted' : 'Mute'}
@@ -483,7 +483,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name="call"
                   size={28}
-                  color="#FFFFFF"
+                  color={DesignTokens.colors.white}
                   style={{ transform: [{ rotate: '135deg' }] }}
                 />
               </TouchableOpacity>
@@ -501,7 +501,7 @@ export const CallModal: React.FC<CallModalProps> = ({
                 <Ionicons
                   name={isSpeakerOn ? 'volume-high' : 'volume-medium-outline'}
                   size={24}
-                  color={isSpeakerOn ? DesignTokens.colors.accentCyan : '#F8FAFC'}
+                  color={isSpeakerOn ? DesignTokens.colors.accentCyan : DesignTokens.colors.textPrimary}
                 />
                 <Text style={styles.controlBtnLabel}>Speaker</Text>
               </TouchableOpacity>
@@ -516,42 +516,41 @@ export const CallModal: React.FC<CallModalProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    paddingVertical: DesignTokens.spacing.base,
   },
   topHeader: {
     alignItems: 'center',
-    paddingTop: 12,
+    paddingTop: DesignTokens.spacing.base,
     zIndex: 10,
   },
   secureBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    backgroundColor: DesignTokens.colors.emeraldTint,
+    paddingVertical: DesignTokens.spacing.sm,
+    paddingHorizontal: DesignTokens.spacing.base,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
-    gap: 6,
+    borderColor: DesignTokens.colors.emeraldBorder,
+    gap: DesignTokens.spacing.sm,
   },
   secureBadgeText: {
+    ...DesignTokens.typography.metaBold,
     color: DesignTokens.colors.accentEmerald,
-    fontSize: 12,
-    fontWeight: '600',
     letterSpacing: -0.2,
   },
   videoBodyContainer: {
     flex: 1,
-    marginVertical: 14,
-    borderRadius: 24,
+    marginVertical: DesignTokens.spacing.lg,
+    borderRadius: DesignTokens.radii.modal,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: DesignTokens.colors.bgElevated,
     position: 'relative',
-    backgroundColor: '#0F172A',
+    backgroundColor: DesignTokens.colors.bgOverlaySolid,
   },
   videoStreamContainer: {
     flex: 1,
@@ -561,22 +560,22 @@ const styles = StyleSheet.create({
   },
   videoStreamBackground: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
     justifyContent: 'center',
     alignItems: 'center',
   },
   remotePartnerCard: {
     alignItems: 'center',
-    gap: 10,
+    gap: DesignTokens.spacing.compact,
   },
   remoteAvatarCircle: {
     width: 96,
     height: 96,
-    borderRadius: 48,
-    backgroundColor: '#E11D48',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentCrimson,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#E11D48',
+    shadowColor: DesignTokens.colors.accentCrimson,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 12,
@@ -586,99 +585,93 @@ const styles = StyleSheet.create({
   remoteAvatarImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 48,
+    borderRadius: DesignTokens.radii.full,
   },
   remoteAvatarText: {
     fontSize: 40,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.white,
   },
   remotePartnerName: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#F8FAFC',
+    ...DesignTokens.typography.screenTitle,
+    color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.3,
   },
   hdStreamBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.sm,
+    backgroundColor: DesignTokens.colors.emeraldTintMedium,
+    paddingHorizontal: DesignTokens.spacing.compact,
+    paddingVertical: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
+    borderColor: DesignTokens.colors.emeraldBorderStrong,
   },
   hdLiveDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10B981',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentEmerald,
   },
   hdStreamText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#10B981',
+    ...DesignTokens.typography.badge,
+    color: DesignTokens.colors.accentEmerald,
   },
   camMutedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-    paddingHorizontal: 12,
+    gap: DesignTokens.spacing.sm,
+    backgroundColor: DesignTokens.colors.amberTint,
+    paddingHorizontal: DesignTokens.spacing.base,
     paddingVertical: 5,
-    borderRadius: 14,
+    borderRadius: DesignTokens.radii.lg,
     borderWidth: 1,
-    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderColor: DesignTokens.colors.amberBorder,
   },
   camMutedText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#F59E0B',
+    ...DesignTokens.typography.metaBold,
+    color: DesignTokens.colors.accentAmber,
   },
   streamSpecsText: {
-    fontSize: 12,
-    color: '#64748B',
-    fontWeight: '500',
+    ...DesignTokens.typography.meta,
+    color: DesignTokens.colors.textMuted,
   },
   videoDurationPill: {
     position: 'absolute',
-    top: 16,
-    left: 16,
+    top: DesignTokens.spacing.xl,
+    left: DesignTokens.spacing.xl,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    backgroundColor: DesignTokens.colors.overlayVideoPill,
+    paddingHorizontal: DesignTokens.spacing.base,
+    paddingVertical: DesignTokens.spacing.sm,
+    borderRadius: DesignTokens.radii.card,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    gap: 6,
+    borderColor: DesignTokens.colors.whiteBorder,
+    gap: DesignTokens.spacing.sm,
   },
   videoDurationText: {
-    color: '#94A3B8',
-    fontSize: 12,
-    fontWeight: '500',
+    ...DesignTokens.typography.meta,
+    color: DesignTokens.colors.textSecondary,
   },
   videoDurationTextTimer: {
-    color: '#38BDF8',
-    fontSize: 14,
-    fontWeight: '700',
+    ...DesignTokens.typography.button,
+    color: DesignTokens.colors.accentCyan,
     fontVariant: ['tabular-nums'],
   },
   pipContainer: {
     position: 'absolute',
-    top: 16,
-    right: 16,
+    top: DesignTokens.spacing.xl,
+    right: DesignTokens.spacing.xl,
     width: 112,
     height: 156,
-    borderRadius: 16,
+    borderRadius: DesignTokens.radii.card,
     overflow: 'hidden',
-    backgroundColor: '#1E293B',
+    backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1.5,
-    borderColor: 'rgba(56, 189, 248, 0.5)',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.cyanBorderStrong,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -686,36 +679,35 @@ const styles = StyleSheet.create({
   },
   pipOverlayHeader: {
     position: 'absolute',
-    top: 6,
-    left: 8,
+    top: DesignTokens.spacing.sm,
+    left: DesignTokens.spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 8,
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.scrimLight,
+    paddingHorizontal: DesignTokens.spacing.sm,
+    paddingVertical: DesignTokens.spacing.xxs,
+    borderRadius: DesignTokens.radii.sm,
     zIndex: 10,
   },
   pipDot: {
     width: 5,
     height: 5,
-    borderRadius: 2.5,
-    backgroundColor: '#10B981',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentEmerald,
   },
   pipText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#F8FAFC',
+    ...DesignTokens.typography.micro,
+    color: DesignTokens.colors.textPrimary,
   },
   pipFlipBtn: {
     position: 'absolute',
-    bottom: 6,
-    right: 6,
+    bottom: DesignTokens.spacing.sm,
+    right: DesignTokens.spacing.sm,
     width: 26,
     height: 26,
-    borderRadius: 13,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.scrimDark,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
@@ -724,43 +716,43 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#151B26',
-    gap: 4,
-    padding: 8,
+    backgroundColor: DesignTokens.colors.bgCard,
+    gap: DesignTokens.spacing.xs,
+    padding: DesignTokens.spacing.md,
   },
   pipCameraOffText: {
-    fontSize: 11,
-    color: '#94A3B8',
-    fontWeight: '500',
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.medium,
+    color: DesignTokens.colors.textSecondary,
   },
   centerSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 32,
+    paddingVertical: DesignTokens.spacing.section,
   },
   avatarGlowContainer: {
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 24,
+    marginBottom: DesignTokens.spacing.xxxl,
   },
   avatarOuterRing: {
     position: 'absolute',
     width: 140,
     height: 140,
-    borderRadius: 70,
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.cyanTintSubtle,
     borderWidth: 1.5,
-    borderColor: 'rgba(56, 189, 248, 0.25)',
+    borderColor: DesignTokens.colors.cyanBorderSoft,
   },
   avatarCircle: {
     width: 104,
     height: 104,
-    borderRadius: 52,
-    backgroundColor: '#E11D48',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentCrimson,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#E11D48',
+    shadowColor: DesignTokens.colors.accentCrimson,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
@@ -770,74 +762,71 @@ const styles = StyleSheet.create({
   audioAvatarImage: {
     width: '100%',
     height: '100%',
-    borderRadius: 52,
+    borderRadius: DesignTokens.radii.full,
   },
   avatarInitial: {
     fontSize: 42,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.white,
   },
   partnerTitle: {
-    fontSize: 26,
-    fontWeight: '700',
+    ...DesignTokens.typography.displayTitle,
     color: DesignTokens.colors.textPrimary,
-    letterSpacing: -0.4,
-    marginBottom: 12,
+    marginBottom: DesignTokens.spacing.base,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: DesignTokens.colors.bgCard,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: DesignTokens.spacing.md,
+    paddingHorizontal: DesignTokens.spacing.xl,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderSubtle,
-    gap: 8,
+    gap: DesignTokens.spacing.md,
   },
   statusPillText: {
-    fontSize: 14,
+    ...DesignTokens.typography.label,
+    fontWeight: DesignTokens.typography.weights.medium,
     color: DesignTokens.colors.textSecondary,
-    fontWeight: '500',
   },
   statusPillTextTimer: {
-    fontSize: 16,
+    ...DesignTokens.typography.bodyLg,
+    fontWeight: DesignTokens.typography.weights.bold,
     color: DesignTokens.colors.accentCyan,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   statusPillEnded: {
-    fontSize: 14,
+    ...DesignTokens.typography.label,
     color: DesignTokens.colors.accentRose,
-    fontWeight: '600',
   },
   connectedDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.accentEmerald,
   },
   bottomControls: {
-    paddingTop: 8,
+    paddingTop: DesignTokens.spacing.md,
     alignItems: 'center',
   },
   ringingActionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
-    paddingHorizontal: 32,
+    paddingHorizontal: DesignTokens.spacing.section,
   },
   inCallControlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    paddingHorizontal: 6,
+    paddingHorizontal: DesignTokens.spacing.sm,
   },
   actionCircleBtn: {
     width: 66,
     height: 66,
-    borderRadius: 33,
+    borderRadius: DesignTokens.radii.full,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 6 },
@@ -846,35 +835,35 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   acceptBtn: {
-    backgroundColor: '#10B981',
-    shadowColor: '#10B981',
+    backgroundColor: DesignTokens.colors.accentEmerald,
+    shadowColor: DesignTokens.colors.accentEmerald,
   },
   declineBtn: {
-    backgroundColor: '#EF4444',
-    shadowColor: '#EF4444',
+    backgroundColor: DesignTokens.colors.accentDanger,
+    shadowColor: DesignTokens.colors.accentDanger,
   },
   hangupBtn: {
-    backgroundColor: '#EF4444',
-    shadowColor: '#EF4444',
+    backgroundColor: DesignTokens.colors.accentDanger,
+    shadowColor: DesignTokens.colors.accentDanger,
   },
   controlRoundBtn: {
     alignItems: 'center',
     justifyContent: 'center',
     width: 58,
     height: 58,
-    borderRadius: 29,
-    backgroundColor: '#151B26',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.bgCard,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   controlRoundBtnActive: {
-    backgroundColor: '#1E293B',
-    borderColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.bgElevated,
+    borderColor: DesignTokens.colors.accentCyan,
   },
   controlBtnLabel: {
-    fontSize: 10,
-    color: '#94A3B8',
+    ...DesignTokens.typography.micro,
+    fontWeight: DesignTokens.typography.weights.medium,
+    color: DesignTokens.colors.textSecondary,
     marginTop: 3,
-    fontWeight: '500',
   },
 });

@@ -31,6 +31,7 @@ import {
 import { useLocationStore } from "../presentation/stores/location-store";
 import { usePairStore } from "../presentation/stores/pair-store";
 import { useAuthStore } from "../presentation/stores/auth-store";
+import { DesignTokens } from "../constants/theme";
 
 /**
  * End-to-End Encrypted 1-to-1 Direct Messaging Screen.
@@ -277,7 +278,7 @@ export default function ChatScreen() {
 						<Ionicons
 							name="chatbubbles-outline"
 							size={38}
-							color="#38BDF8"
+							color={DesignTokens.colors.accentCyan}
 						/>
 					</View>
 					<Text style={styles.emptyTitle}>No Paired Partner</Text>
@@ -293,7 +294,7 @@ export default function ChatScreen() {
 						<Ionicons
 							name="qr-code-outline"
 							size={17}
-							color="#0B0F17"
+							color={DesignTokens.colors.bgPrimary}
 						/>
 						<Text style={styles.pairNowBtnText}>Pair Devices</Text>
 					</TouchableOpacity>
@@ -344,7 +345,7 @@ export default function ChatScreen() {
 									<Ionicons
 										name="lock-closed"
 										size={11}
-										color="#10B981"
+										color={DesignTokens.colors.accentEmerald}
 									/>
 									<Text style={styles.encryptionBadgeText}>
 										E2EE Secured
@@ -391,7 +392,7 @@ export default function ChatScreen() {
 								<Ionicons
 									name="call"
 									size={17}
-									color="#10B981"
+									color={DesignTokens.colors.accentEmerald}
 								/>
 							</TouchableOpacity>
 							<TouchableOpacity
@@ -430,7 +431,7 @@ export default function ChatScreen() {
 								<Ionicons
 									name="videocam"
 									size={18}
-									color="#38BDF8"
+									color={DesignTokens.colors.accentCyan}
 								/>
 							</TouchableOpacity>
 						</View>
@@ -446,7 +447,7 @@ export default function ChatScreen() {
 					keyboardDismissMode={"interactive"}
 					contentContainerStyle={[
 						styles.messageList,
-						{ paddingBottom: 16 },
+						{ paddingBottom: DesignTokens.spacing.xl },
 					]}
 					showsVerticalScrollIndicator={false}
 					ListEmptyComponent={
@@ -455,7 +456,7 @@ export default function ChatScreen() {
 								<Ionicons
 									name="shield-checkmark"
 									size={26}
-									color="#10B981"
+									color={DesignTokens.colors.accentEmerald}
 								/>
 							</View>
 							<Text style={styles.emptyThreadTitle}>
@@ -507,8 +508,8 @@ export default function ChatScreen() {
 												size={10}
 												color={
 													isMe
-														? "rgba(255, 255, 255, 0.75)"
-														: "#64748B"
+														? DesignTokens.colors.whiteMuted
+														: DesignTokens.colors.textMuted
 												}
 											/>
 										)}
@@ -521,7 +522,7 @@ export default function ChatScreen() {
 													<Ionicons
 														name="time-outline"
 														size={11}
-														color="rgba(255, 255, 255, 0.65)"
+														color={DesignTokens.colors.whiteSubtle}
 													/>
 												)}
 												{item.deliveryStatus ===
@@ -529,7 +530,7 @@ export default function ChatScreen() {
 													<Ionicons
 														name="checkmark"
 														size={13}
-														color="rgba(255, 255, 255, 0.75)"
+														color={DesignTokens.colors.whiteMuted}
 													/>
 												)}
 												{item.deliveryStatus ===
@@ -537,7 +538,7 @@ export default function ChatScreen() {
 													<Ionicons
 														name="checkmark-done"
 														size={14}
-														color="rgba(255, 255, 255, 0.75)"
+														color={DesignTokens.colors.whiteMuted}
 													/>
 												)}
 												{item.deliveryStatus ===
@@ -545,7 +546,7 @@ export default function ChatScreen() {
 													<Ionicons
 														name="checkmark-done"
 														size={14}
-														color="#38BDF8"
+														color={DesignTokens.colors.accentCyan}
 													/>
 												)}
 											</View>
@@ -573,14 +574,14 @@ export default function ChatScreen() {
 						<Ionicons
 							name="location-outline"
 							size={20}
-							color="#38BDF8"
+							color={DesignTokens.colors.accentCyan}
 						/>
 					</TouchableOpacity>
 
 					<TextInput
 						style={styles.textInput}
 						placeholder="Type encrypted message..."
-						placeholderTextColor="#64748B"
+						placeholderTextColor={DesignTokens.colors.textMuted}
 						value={inputText}
 						onChangeText={setInputText}
 						multiline={false}
@@ -605,8 +606,8 @@ export default function ChatScreen() {
 							size={19}
 							color={
 								inputText.trim().length > 0
-									? "#0B0F17"
-									: "#475569"
+									? DesignTokens.colors.bgPrimary
+									: DesignTokens.colors.textDim
 							}
 						/>
 					</TouchableOpacity>
@@ -619,19 +620,19 @@ export default function ChatScreen() {
 const styles = StyleSheet.create({
 	safeArea: {
 		flex: 1,
-		backgroundColor: "#0B0F17",
+		backgroundColor: DesignTokens.colors.bgPrimary,
 	},
 	container: {
 		flex: 1,
-		backgroundColor: "#0B0F17",
+		backgroundColor: DesignTokens.colors.bgPrimary,
 	},
 	header: {
-		paddingHorizontal: 20,
-		paddingTop: 14,
-		paddingBottom: 12,
+		paddingHorizontal: DesignTokens.spacing.xxl,
+		paddingTop: DesignTokens.spacing.lg,
+		paddingBottom: DesignTokens.spacing.base,
 		borderBottomWidth: 1,
-		borderBottomColor: "#1E293B",
-		backgroundColor: "#0B0F17",
+		borderBottomColor: DesignTokens.colors.bgElevated,
+		backgroundColor: DesignTokens.colors.bgPrimary,
 	},
 	headerTitleRow: {
 		flexDirection: "row",
@@ -641,7 +642,7 @@ const styles = StyleSheet.create({
 	partnerHeaderInfo: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
+		gap: DesignTokens.spacing.base,
 		flex: 1,
 	},
 	partnerAvatarContainer: {
@@ -652,10 +653,10 @@ const styles = StyleSheet.create({
 	partnerAvatarCircle: {
 		width: 40,
 		height: 40,
-		borderRadius: 20,
-		backgroundColor: "#1E293B",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.bgElevated,
 		borderWidth: 1.5,
-		borderColor: "#38BDF8",
+		borderColor: DesignTokens.colors.accentCyan,
 		alignItems: "center",
 		justifyContent: "center",
 		overflow: "hidden",
@@ -665,55 +666,53 @@ const styles = StyleSheet.create({
 		height: "100%",
 	},
 	partnerAvatarText: {
-		color: "#F8FAFC",
-		fontSize: 15,
-		fontWeight: "700",
+		...DesignTokens.typography.bodyBold,
+		fontWeight: DesignTokens.typography.weights.bold,
+		color: DesignTokens.colors.textPrimary,
 	},
 	onlineDot: {
 		width: 11,
 		height: 11,
-		borderRadius: 5.5,
-		backgroundColor: "#10B981",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.accentEmerald,
 		position: "absolute",
 		bottom: -1,
 		right: -1,
 		borderWidth: 2,
-		borderColor: "#0B0F17",
+		borderColor: DesignTokens.colors.bgPrimary,
 		zIndex: 2,
 	},
 	titleContainer: {
 		flex: 1,
 	},
 	title: {
-		color: "#F8FAFC",
-		fontSize: 18,
-		fontWeight: "700",
+		...DesignTokens.typography.sectionHeading,
+		color: DesignTokens.colors.textPrimary,
 		letterSpacing: -0.4,
 	},
 	encryptionBadgeRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 4,
-		marginTop: 2,
+		gap: DesignTokens.spacing.xs,
+		marginTop: DesignTokens.spacing.xxs,
 	},
 	encryptionBadgeText: {
-		color: "#10B981",
-		fontSize: 11,
-		fontWeight: "600",
+		...DesignTokens.typography.badge,
+		color: DesignTokens.colors.accentEmerald,
 		letterSpacing: 0.2,
 	},
 	headerActionGroup: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 8,
+		gap: DesignTokens.spacing.md,
 	},
 	headerActionBtn: {
 		width: 38,
 		height: 38,
-		borderRadius: 19,
-		backgroundColor: "#151B26",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.bgCard,
 		borderWidth: 1,
-		borderColor: "#232B3A",
+		borderColor: DesignTokens.colors.borderSubtle,
 		alignItems: "center",
 		justifyContent: "center",
 	},
@@ -721,81 +720,80 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: "center",
 		justifyContent: "center",
-		paddingHorizontal: 32,
-		gap: 14,
+		paddingHorizontal: DesignTokens.spacing.section,
+		gap: DesignTokens.spacing.lg,
 	},
 	emptyIconBadge: {
 		width: 72,
 		height: 72,
-		borderRadius: 24,
-		backgroundColor: "#151B26",
+		borderRadius: DesignTokens.radii.modal,
+		backgroundColor: DesignTokens.colors.bgCard,
 		borderWidth: 1,
-		borderColor: "#232B3A",
+		borderColor: DesignTokens.colors.borderSubtle,
 		alignItems: "center",
 		justifyContent: "center",
-		marginBottom: 4,
+		marginBottom: DesignTokens.spacing.xs,
 	},
 	emptyTitle: {
-		color: "#F8FAFC",
+		...DesignTokens.typography.sectionHeading,
 		fontSize: 19,
-		fontWeight: "700",
-		letterSpacing: -0.3,
+		color: DesignTokens.colors.textPrimary,
 	},
 	emptySubtitle: {
-		color: "#94A3B8",
-		fontSize: 14,
+		...DesignTokens.typography.label,
+		fontWeight: DesignTokens.typography.weights.regular,
+		color: DesignTokens.colors.textSecondary,
 		textAlign: "center",
 		lineHeight: 21,
 	},
 	pairNowBtn: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 8,
-		backgroundColor: "#38BDF8",
-		paddingVertical: 12,
-		paddingHorizontal: 22,
-		borderRadius: 12,
-		marginTop: 8,
+		gap: DesignTokens.spacing.md,
+		backgroundColor: DesignTokens.colors.accentCyan,
+		paddingVertical: DesignTokens.spacing.base,
+		paddingHorizontal: DesignTokens.spacing.xxl,
+		borderRadius: DesignTokens.radii.base,
+		marginTop: DesignTokens.spacing.md,
 	},
 	pairNowBtnText: {
-		color: "#0B0F17",
-		fontSize: 14,
-		fontWeight: "700",
+		...DesignTokens.typography.button,
+		color: DesignTokens.colors.bgPrimary,
 	},
 	emptyThreadContainer: {
 		alignItems: "center",
 		justifyContent: "center",
-		paddingVertical: 48,
-		paddingHorizontal: 24,
-		gap: 12,
+		paddingVertical: DesignTokens.spacing.empty,
+		paddingHorizontal: DesignTokens.spacing.xxxl,
+		gap: DesignTokens.spacing.base,
 	},
 	emptyShieldBadge: {
 		width: 52,
 		height: 52,
-		borderRadius: 26,
-		backgroundColor: "rgba(16, 185, 129, 0.12)",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.emeraldTint,
 		borderWidth: 1,
-		borderColor: "rgba(16, 185, 129, 0.3)",
+		borderColor: DesignTokens.colors.emeraldBorderStrong,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	emptyThreadTitle: {
-		color: "#F8FAFC",
-		fontSize: 16,
-		fontWeight: "600",
+		...DesignTokens.typography.bodyLg,
+		color: DesignTokens.colors.textPrimary,
 		letterSpacing: -0.2,
 	},
 	emptyThreadSubtitle: {
-		color: "#64748B",
-		fontSize: 13,
+		...DesignTokens.typography.caption,
+		fontWeight: DesignTokens.typography.weights.regular,
+		color: DesignTokens.colors.textMuted,
 		textAlign: "center",
 		lineHeight: 19,
 		maxWidth: 280,
 	},
 	messageList: {
-		paddingHorizontal: 16,
-		paddingTop: 16,
-		gap: 12,
+		paddingHorizontal: DesignTokens.spacing.xl,
+		paddingTop: DesignTokens.spacing.xl,
+		gap: DesignTokens.spacing.base,
 		flexGrow: 1,
 	},
 	messageBubbleWrapper: {
@@ -810,96 +808,96 @@ const styles = StyleSheet.create({
 	},
 	messageBubble: {
 		maxWidth: "80%",
-		paddingHorizontal: 15,
-		paddingTop: 11,
-		paddingBottom: 9,
-		borderRadius: 18,
+		paddingHorizontal: DesignTokens.spacing.xl,
+		paddingTop: DesignTokens.spacing.compact,
+		paddingBottom: DesignTokens.spacing.md,
+		borderRadius: DesignTokens.radii.xl,
 	},
 	myMessageBubble: {
-		backgroundColor: "#0284C7",
+		backgroundColor: DesignTokens.colors.accentBlue,
 		borderWidth: 1,
-		borderColor: "rgba(56, 189, 248, 0.35)",
-		borderBottomRightRadius: 4,
+		borderColor: DesignTokens.colors.cyanBorderMedium,
+		borderBottomRightRadius: DesignTokens.radii.xxs,
 	},
 	partnerMessageBubble: {
-		backgroundColor: "#151B26",
+		backgroundColor: DesignTokens.colors.bgCard,
 		borderWidth: 1,
-		borderColor: "#232B3A",
-		borderBottomLeftRadius: 4,
+		borderColor: DesignTokens.colors.borderSubtle,
+		borderBottomLeftRadius: DesignTokens.radii.xxs,
 	},
 	messageText: {
-		color: "#F8FAFC",
-		fontSize: 15,
+		...DesignTokens.typography.body,
+		color: DesignTokens.colors.textPrimary,
 		lineHeight: 21,
 	},
 	messageFooter: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "flex-end",
-		gap: 4,
-		marginTop: 5,
+		gap: DesignTokens.spacing.xs,
+		marginTop: DesignTokens.spacing.xs,
 	},
 	timestampText: {
-		fontSize: 11,
-		fontWeight: "500",
+		...DesignTokens.typography.badge,
+		fontWeight: DesignTokens.typography.weights.medium,
 	},
 	myTimestampText: {
-		color: "rgba(255, 255, 255, 0.75)",
+		color: DesignTokens.colors.whiteMuted,
 	},
 	partnerTimestampText: {
-		color: "#64748B",
+		color: DesignTokens.colors.textMuted,
 	},
 	statusTickWrapper: {
 		flexDirection: "row",
 		alignItems: "center",
-		marginLeft: 2,
+		marginLeft: DesignTokens.spacing.xxs,
 	},
 	composerContainer: {
 		flexDirection: "row",
 		alignItems: "center",
-		paddingHorizontal: 14,
-		paddingTop: 10,
-		backgroundColor: "#111827",
+		paddingHorizontal: DesignTokens.spacing.lg,
+		paddingTop: DesignTokens.spacing.compact,
+		backgroundColor: DesignTokens.colors.bgSurface,
 		borderTopWidth: 1,
-		borderTopColor: "#1E293B",
-		gap: 8,
+		borderTopColor: DesignTokens.colors.bgElevated,
+		gap: DesignTokens.spacing.md,
 	},
 	pingLocationBtn: {
 		width: 40,
 		height: 40,
-		borderRadius: 20,
-		backgroundColor: "#1E293B",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.bgElevated,
 		borderWidth: 1,
-		borderColor: "#334155",
+		borderColor: DesignTokens.colors.borderFocus,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	textInput: {
 		flex: 1,
-		backgroundColor: "#0B0F17",
-		color: "#F8FAFC",
-		fontSize: 15,
-		borderRadius: 20,
-		paddingHorizontal: 16,
-		paddingTop: 10,
-		paddingBottom: 10,
+		backgroundColor: DesignTokens.colors.bgPrimary,
+		color: DesignTokens.colors.textPrimary,
+		...DesignTokens.typography.body,
+		borderRadius: DesignTokens.radii.xxl,
+		paddingHorizontal: DesignTokens.spacing.xl,
+		paddingTop: DesignTokens.spacing.compact,
+		paddingBottom: DesignTokens.spacing.compact,
 		maxHeight: 100,
 		minHeight: 44,
 		borderWidth: 1,
-		borderColor: "#1E293B",
+		borderColor: DesignTokens.colors.bgElevated,
 	},
 	sendButton: {
 		width: 40,
 		height: 40,
-		borderRadius: 20,
-		backgroundColor: "#1E293B",
+		borderRadius: DesignTokens.radii.full,
+		backgroundColor: DesignTokens.colors.bgElevated,
 		borderWidth: 1,
-		borderColor: "#334155",
+		borderColor: DesignTokens.colors.borderFocus,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	sendButtonActive: {
-		backgroundColor: "#38BDF8",
-		borderColor: "#38BDF8",
+		backgroundColor: DesignTokens.colors.accentCyan,
+		borderColor: DesignTokens.colors.accentCyan,
 	},
 });

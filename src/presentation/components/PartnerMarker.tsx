@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Marker, LatLng, MapMarkerProps, AnimatedRegion } from 'react-native-maps';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { DesignTokens } from '../../constants/theme';
 import { GeographicCoordinate } from '../../domain/places/place';
 import { useInterpolatedCoordinate } from '../hooks/useInterpolatedCoordinate';
 
@@ -59,8 +60,8 @@ export const PartnerMarker = React.memo(
               size={12}
               color={
                 batteryPercent !== null && batteryPercent <= 20
-                  ? '#EF4444'
-                  : '#10B981'
+                  ? DesignTokens.colors.accentDanger
+                  : DesignTokens.colors.accentEmerald
               }
             />
             <Text style={styles.peerCalloutText}>
@@ -76,7 +77,7 @@ export const PartnerMarker = React.memo(
                   : 'home-outline'
               }
               size={12}
-              color="#F8FAFC"
+              color={DesignTokens.colors.textPrimary}
             />
             <Text style={styles.peerCalloutText}>
               {motionActivity || 'Stationary'}
@@ -118,33 +119,33 @@ const styles = StyleSheet.create({
   peerCalloutBubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#151B26',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 10,
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.bgCard,
+    paddingHorizontal: DesignTokens.spacing.md,
+    paddingVertical: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.md,
     borderWidth: 1,
-    borderColor: '#232B3A',
-    marginBottom: 4,
+    borderColor: DesignTokens.colors.borderSubtle,
+    marginBottom: DesignTokens.spacing.xs,
   },
   peerCalloutText: {
-    color: '#F8FAFC',
-    fontSize: 10,
-    fontWeight: '600',
+    ...DesignTokens.typography.micro,
+    color: DesignTokens.colors.textPrimary,
   },
   peerCalloutDivider: {
-    color: '#475569',
-    fontSize: 10,
+    ...DesignTokens.typography.micro,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textDim,
   },
   peerAvatarCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: '#10B981',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentEmerald,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: DesignTokens.colors.white,
     overflow: 'hidden',
   },
   peerAvatarImage: {
@@ -152,9 +153,9 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   peerAvatarText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    ...DesignTokens.typography.meta,
+    fontWeight: DesignTokens.typography.weights.extrabold,
+    color: DesignTokens.colors.white,
   },
   peerPinTip: {
     width: 0,
@@ -167,6 +168,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 6,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#10B981',
+    borderTopColor: DesignTokens.colors.accentEmerald,
   },
 });

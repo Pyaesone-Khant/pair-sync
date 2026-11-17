@@ -27,6 +27,7 @@ import { UserMarker } from '../presentation/components/UserMarker';
 import { PartnerMarker } from '../presentation/components/PartnerMarker';
 import { usePairStore } from '../presentation/stores/pair-store';
 import { Pair } from '../domain/pairing/pair';
+import { DesignTokens } from '../constants/theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -276,8 +277,8 @@ export default function RadarScreen() {
         style={styles.map}
         userInterfaceStyle="dark"
         loadingEnabled={true}
-        loadingIndicatorColor="#38BDF8"
-        loadingBackgroundColor="#0B0F17"
+        loadingIndicatorColor={DesignTokens.colors.accentCyan}
+        loadingBackgroundColor={DesignTokens.colors.bgPrimary}
         showsUserLocation={true}
         showsMyLocationButton={false}
         showsCompass={true}
@@ -293,8 +294,8 @@ export default function RadarScreen() {
             <Circle
               center={{ latitude: place.latitude, longitude: place.longitude }}
               radius={place.radiusMeters}
-              fillColor="rgba(56, 189, 248, 0.18)"
-              strokeColor="#38BDF8"
+              fillColor={DesignTokens.colors.cyanTintStrong}
+              strokeColor={DesignTokens.colors.accentCyan}
               strokeWidth={1.5}
             />
             <Marker
@@ -305,7 +306,7 @@ export default function RadarScreen() {
                 <Ionicons
                   name={(place.icon as keyof typeof Ionicons.glyphMap) || 'shield-checkmark'}
                   size={14}
-                  color="#38BDF8"
+                  color={DesignTokens.colors.accentCyan}
                 />
               </View>
             </Marker>
@@ -356,7 +357,7 @@ export default function RadarScreen() {
           style={styles.circleBtn}
           onPress={fitBothInView}
           accessibilityLabel="Fit peers in view">
-          <Ionicons name="scan-outline" size={20} color="#38BDF8" />
+          <Ionicons name="scan-outline" size={20} color={DesignTokens.colors.accentCyan} />
         </TouchableOpacity>
 
         {activePair && peerTelemetry.coordinate && (
@@ -364,7 +365,7 @@ export default function RadarScreen() {
             style={styles.circleBtn}
             onPress={centerOnPartner}
             accessibilityLabel="Center on partner">
-            <Ionicons name="heart" size={20} color="#F43F5E" />
+            <Ionicons name="heart" size={20} color={DesignTokens.colors.accentRose} />
           </TouchableOpacity>
         )}
 
@@ -372,14 +373,14 @@ export default function RadarScreen() {
           style={styles.circleBtn}
           onPress={centerOnMe}
           accessibilityLabel="Center on my location">
-          <Ionicons name="navigate" size={20} color="#38BDF8" />
+          <Ionicons name="navigate" size={20} color={DesignTokens.colors.accentCyan} />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.circleBtn}
           onPress={() => router.push('/places')}
           accessibilityLabel="Manage Safe Places">
-          <Ionicons name="shield-checkmark-outline" size={20} color="#10B981" />
+          <Ionicons name="shield-checkmark-outline" size={20} color={DesignTokens.colors.accentEmerald} />
         </TouchableOpacity>
       </View>
 
@@ -411,7 +412,7 @@ export default function RadarScreen() {
           <View style={styles.unbondedCard}>
             <View style={styles.unbondedHeaderRow}>
               <View style={styles.unbondedIconBadge}>
-                <Ionicons name="link-outline" size={22} color="#38BDF8" />
+                <Ionicons name="link-outline" size={22} color={DesignTokens.colors.accentCyan} />
               </View>
               <View style={styles.unbondedTextCol}>
                 <Text style={styles.unbondedTitle}>No Paired Partner</Text>
@@ -424,7 +425,7 @@ export default function RadarScreen() {
               style={styles.pairNowBtn}
               onPress={() => router.push('/pair')}
               activeOpacity={0.85}>
-              <Ionicons name="qr-code-outline" size={16} color="#0B0F17" />
+              <Ionicons name="qr-code-outline" size={16} color={DesignTokens.colors.bgPrimary} />
               <Text style={styles.pairNowBtnText}>Start Pairing Ceremony</Text>
             </TouchableOpacity>
           </View>
@@ -437,7 +438,7 @@ export default function RadarScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
   },
   map: {
     ...StyleSheet.absoluteFill,
@@ -452,71 +453,71 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingHorizontal: DesignTokens.spacing.xl,
+    paddingTop: DesignTokens.spacing.compact,
   },
   brandFloatingBadge: {
-    backgroundColor: 'rgba(21, 27, 38, 0.88)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    backgroundColor: DesignTokens.colors.overlayCardLight,
+    paddingHorizontal: DesignTokens.spacing.xl,
+    paddingVertical: DesignTokens.spacing.md,
+    borderRadius: DesignTokens.radii.xxl,
     borderWidth: 1,
-    borderColor: 'rgba(51, 65, 85, 0.6)',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.overlayBorder,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
   },
   brandTitle: {
-    color: '#F8FAFC',
-    fontSize: 18,
-    fontWeight: '800',
+    ...DesignTokens.typography.sectionHeading,
+    fontWeight: DesignTokens.typography.weights.extrabold,
+    color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.4,
   },
   modePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(21, 27, 38, 0.88)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    gap: DesignTokens.spacing.sm,
+    backgroundColor: DesignTokens.colors.overlayCardLight,
+    paddingHorizontal: DesignTokens.spacing.lg,
+    paddingVertical: DesignTokens.spacing.md,
+    borderRadius: DesignTokens.radii.xxl,
     borderWidth: 1,
-    borderColor: 'rgba(51, 65, 85, 0.6)',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.overlayBorder,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
     elevation: 4,
   },
   modePillLabel: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '500',
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.medium,
+    color: DesignTokens.colors.textSecondary,
   },
   modePillValue: {
-    color: '#38BDF8',
-    fontSize: 11,
-    fontWeight: '700',
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.accentCyan,
     textTransform: 'capitalize',
   },
   floatingControls: {
     position: 'absolute',
-    right: 16,
+    right: DesignTokens.spacing.xl,
     top: 130,
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   circleBtn: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(21, 27, 38, 0.92)',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.overlayCard,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#232B3A',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.borderSubtle,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 6,
@@ -524,13 +525,13 @@ const styles = StyleSheet.create({
   placeMarkerBadge: {
     width: 28,
     height: 28,
-    borderRadius: 14,
-    backgroundColor: '#0B0F17',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.bgPrimary,
     borderWidth: 1.5,
-    borderColor: '#38BDF8',
+    borderColor: DesignTokens.colors.accentCyan,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#38BDF8',
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 4,
@@ -538,19 +539,19 @@ const styles = StyleSheet.create({
   },
   bottomOverlay: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 96 : 16,
-    left: 16,
-    right: 16,
-    gap: 8,
+    bottom: Platform.OS === 'ios' ? 96 : DesignTokens.spacing.xl,
+    left: DesignTokens.spacing.xl,
+    right: DesignTokens.spacing.xl,
+    gap: DesignTokens.spacing.md,
   },
   unbondedCard: {
-    backgroundColor: '#151B26',
-    borderRadius: 18,
-    padding: 18,
+    backgroundColor: DesignTokens.colors.bgCard,
+    borderRadius: DesignTokens.radii.xl,
+    padding: DesignTokens.spacing.card,
     borderWidth: 1,
-    borderColor: '#232B3A',
-    gap: 14,
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.borderSubtle,
+    gap: DesignTokens.spacing.lg,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.3,
     shadowRadius: 10,
@@ -558,15 +559,15 @@ const styles = StyleSheet.create({
   unbondedHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   unbondedIconBadge: {
     width: 46,
     height: 46,
-    borderRadius: 14,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.lg,
+    backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -574,29 +575,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   unbondedTitle: {
-    color: '#F8FAFC',
-    fontSize: 16,
-    fontWeight: '700',
+    ...DesignTokens.typography.bodyLg,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.3,
   },
   unbondedSubtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
+    color: DesignTokens.colors.textSecondary,
     lineHeight: 17,
-    marginTop: 2,
+    marginTop: DesignTokens.spacing.xxs,
   },
   pairNowBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#38BDF8',
-    paddingVertical: 12,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.accentCyan,
+    paddingVertical: DesignTokens.spacing.base,
+    borderRadius: DesignTokens.radii.base,
   },
   pairNowBtnText: {
-    color: '#0B0F17',
-    fontSize: 14,
-    fontWeight: '700',
+    ...DesignTokens.typography.button,
+    color: DesignTokens.colors.bgPrimary,
   },
 });

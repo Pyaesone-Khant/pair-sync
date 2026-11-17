@@ -107,7 +107,7 @@ export default function ProfileScreen() {
                   {displayName}
                 </Text>
                 <View style={styles.googlePill}>
-                  <Ionicons name="logo-google" size={11} color="#EA4335" />
+                  <Ionicons name="logo-google" size={11} color={DesignTokens.colors.brandGoogle} />
                   <Text style={styles.googlePillText}>Google</Text>
                 </View>
               </View>
@@ -175,7 +175,7 @@ export default function ProfileScreen() {
           <View style={styles.sectionCard}>
             <View style={styles.sectionHeader}>
               <View style={styles.sectionHeaderIcon}>
-                <Ionicons name="information-circle-outline" size={15} color="#94A3B8" />
+                <Ionicons name="information-circle-outline" size={15} color={DesignTokens.colors.textSecondary} />
               </View>
               <Text style={styles.sectionTitle}>About</Text>
             </View>
@@ -195,10 +195,10 @@ export default function ProfileScreen() {
               activeOpacity={0.8}
               accessibilityLabel="Log Out">
               {isLoading ? (
-                <ActivityIndicator size="small" color="#EF4444" />
+                <ActivityIndicator size="small" color={DesignTokens.colors.accentDanger} />
               ) : (
                 <>
-                  <Ionicons name="log-out-outline" size={18} color="#EF4444" />
+                  <Ionicons name="log-out-outline" size={18} color={DesignTokens.colors.accentDanger} />
                   <Text style={styles.signOutBtnText}>Log Out</Text>
                 </>
               )}
@@ -213,18 +213,18 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
   },
   container: {
     flex: 1,
     position: 'relative',
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 14,
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    paddingTop: DesignTokens.spacing.xl,
+    paddingBottom: DesignTokens.spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#1E293B',
+    borderBottomColor: DesignTokens.colors.bgElevated,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -235,56 +235,53 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#F8FAFC',
+    ...DesignTokens.typography.screenTitle,
+    color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.4,
   },
   subtitle: {
-    fontSize: 12,
-    color: '#64748B',
-    marginTop: 2,
-    fontWeight: '500',
+    ...DesignTokens.typography.meta,
+    color: DesignTokens.colors.textMuted,
+    marginTop: DesignTokens.spacing.xxs,
   },
   verifiedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.emeraldTint,
+    paddingVertical: DesignTokens.spacing.xs,
+    paddingHorizontal: DesignTokens.spacing.md,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: DesignTokens.colors.emeraldBorder,
   },
   verifiedChipText: {
-    fontSize: 11,
+    ...DesignTokens.typography.badge,
     color: DesignTokens.colors.accentEmerald,
-    fontWeight: '600',
   },
   scrollArea: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: DesignTokens.spacing.xl,
+    paddingTop: DesignTokens.spacing.xl,
     paddingBottom: 120, // Plenty of breathing room above navigation bar
-    gap: 16,
+    gap: DesignTokens.spacing.xl,
   },
   profileHeroCard: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: DesignTokens.colors.bgCard,
-    borderRadius: 20,
-    padding: 18,
+    borderRadius: DesignTokens.radii.xxl,
+    padding: DesignTokens.spacing.card,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderSubtle,
-    gap: 16,
+    gap: DesignTokens.spacing.xl,
   },
   avatarCircle: {
     width: 60,
     height: 60,
-    borderRadius: 30,
+    borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 2,
     borderColor: DesignTokens.colors.accentCyan,
@@ -292,8 +289,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarInitials: {
-    fontSize: 22,
-    fontWeight: '700',
+    ...DesignTokens.typography.screenTitle,
+    letterSpacing: 0,
     color: DesignTokens.colors.accentCyan,
   },
   heroInfoCol: {
@@ -302,140 +299,134 @@ const styles = StyleSheet.create({
   heroNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
+    gap: DesignTokens.spacing.md,
+    marginBottom: DesignTokens.spacing.xs,
   },
   heroName: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#F8FAFC',
-    letterSpacing: -0.3,
+    ...DesignTokens.typography.cardTitle,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.textPrimary,
   },
   googlePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(234, 67, 53, 0.1)',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
-    borderRadius: 6,
+    backgroundColor: DesignTokens.colors.googleTint,
+    paddingVertical: DesignTokens.spacing.xxs,
+    paddingHorizontal: DesignTokens.spacing.sm,
+    borderRadius: DesignTokens.radii.xs,
   },
   googlePillText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#EA4335',
+    ...DesignTokens.typography.micro,
+    color: DesignTokens.colors.brandGoogle,
   },
   heroEmail: {
-    fontSize: 13,
-    color: '#94A3B8',
-    marginBottom: 6,
+    ...DesignTokens.typography.caption,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textSecondary,
+    marginBottom: DesignTokens.spacing.sm,
   },
   heroMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: DesignTokens.spacing.xs,
   },
   heroMetaText: {
-    fontSize: 11,
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.medium,
     color: DesignTokens.colors.accentEmerald,
-    fontWeight: '500',
   },
   sectionCard: {
     backgroundColor: DesignTokens.colors.bgCard,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: DesignTokens.radii.xl,
+    padding: DesignTokens.spacing.xl,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderSubtle,
   },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
+    gap: DesignTokens.spacing.md,
+    marginBottom: DesignTokens.spacing.lg,
   },
   sectionHeaderIcon: {
     width: 26,
     height: 26,
-    borderRadius: 8,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.sm,
+    backgroundColor: DesignTokens.colors.bgElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#CBD5E1',
+    ...DesignTokens.typography.captionBold,
+    color: DesignTokens.colors.textLabel,
     letterSpacing: 0.1,
   },
   metricRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 4,
+    paddingVertical: DesignTokens.spacing.xs,
   },
   metricLabel: {
-    fontSize: 13,
-    color: '#94A3B8',
+    ...DesignTokens.typography.caption,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textSecondary,
   },
   metricValue: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#F1F5F9',
+    ...DesignTokens.typography.caption,
+    color: DesignTokens.colors.textPrimary,
   },
   metricValueMuted: {
-    fontSize: 13,
-    fontWeight: '500',
+    ...DesignTokens.typography.caption,
     color: DesignTokens.colors.accentEmerald,
   },
   metricValueHighlight: {
-    fontSize: 13,
-    fontWeight: '600',
+    ...DesignTokens.typography.captionBold,
     color: DesignTokens.colors.accentEmerald,
   },
   metricBadge: {
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
+    backgroundColor: DesignTokens.colors.cyanTint,
     paddingVertical: 3,
-    paddingHorizontal: 8,
+    paddingHorizontal: DesignTokens.spacing.md,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.25)',
+    borderColor: DesignTokens.colors.cyanBorderSoft,
   },
   metricBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    ...DesignTokens.typography.badge,
     color: DesignTokens.colors.accentCyan,
   },
   statusIndicatorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: DesignTokens.spacing.sm,
   },
   greenPulseDot: {
     width: 7,
     height: 7,
-    borderRadius: 4,
+    borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.accentEmerald,
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    marginVertical: 10,
+    backgroundColor: DesignTokens.colors.hairlineSubtle,
+    marginVertical: DesignTokens.spacing.compact,
   },
   signOutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    borderRadius: 14,
-    paddingVertical: 14,
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.dangerTint,
+    borderRadius: DesignTokens.radii.lg,
+    paddingVertical: DesignTokens.spacing.lg,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.3)',
-    marginTop: 8,
+    borderColor: DesignTokens.colors.dangerBorderStrong,
+    marginTop: DesignTokens.spacing.md,
   },
   signOutBtnText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#EF4444',
+    ...DesignTokens.typography.bodyBold,
+    color: DesignTokens.colors.accentDanger,
   },
 });

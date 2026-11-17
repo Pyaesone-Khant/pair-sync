@@ -113,7 +113,7 @@ export const AccountStatusCard: React.FC = () => {
         <View style={styles.unauthenticatedCol}>
           <View style={styles.unauthHeaderRow}>
             <View style={styles.gLogoCircle}>
-              <Ionicons name="logo-google" size={18} color="#EA4335" />
+              <Ionicons name="logo-google" size={18} color={DesignTokens.colors.brandGoogle} />
             </View>
             <View style={styles.unauthTextContainer}>
               <Text style={styles.cardTitle}>Google Account Identity</Text>
@@ -132,10 +132,10 @@ export const AccountStatusCard: React.FC = () => {
             activeOpacity={0.8}
             accessibilityLabel="Sign in with Google">
             {isLoading ? (
-              <ActivityIndicator size="small" color="#0B0F17" />
+              <ActivityIndicator size="small" color={DesignTokens.colors.bgPrimary} />
             ) : (
               <>
-                <Ionicons name="logo-google" size={18} color="#0B0F17" />
+                <Ionicons name="logo-google" size={18} color={DesignTokens.colors.bgPrimary} />
                 <Text style={styles.googleBtnText}>Continue with Google</Text>
               </>
             )}
@@ -150,20 +150,20 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: DesignTokens.colors.bgCard,
     borderRadius: DesignTokens.radii.lg,
-    padding: 16,
+    padding: DesignTokens.spacing.xl,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderSubtle,
-    marginBottom: 16,
+    marginBottom: DesignTokens.spacing.xl,
   },
   authenticatedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   avatarCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1.5,
     borderColor: DesignTokens.colors.accentCyan,
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarInitials: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...DesignTokens.typography.bodyLg,
+    fontWeight: DesignTokens.typography.weights.bold,
     color: DesignTokens.colors.accentCyan,
   },
   userInfoCol: {
@@ -181,12 +181,11 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: DesignTokens.spacing.sm,
     flexWrap: 'wrap',
   },
   userName: {
-    fontSize: 15,
-    fontWeight: '600',
+    ...DesignTokens.typography.bodyBold,
     color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.2,
   },
@@ -194,46 +193,45 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
+    backgroundColor: DesignTokens.colors.emeraldTint,
+    paddingVertical: DesignTokens.spacing.xxs,
+    paddingHorizontal: DesignTokens.spacing.sm,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.25)',
+    borderColor: DesignTokens.colors.emeraldBorder,
   },
   verifiedBadgeText: {
-    fontSize: 10,
-    fontWeight: '600',
+    ...DesignTokens.typography.micro,
     color: DesignTokens.colors.accentEmerald,
   },
   userEmail: {
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
     color: DesignTokens.colors.textSecondary,
-    marginTop: 2,
+    marginTop: DesignTokens.spacing.xxs,
   },
   signOutBtn: {
-    padding: 8,
+    padding: DesignTokens.spacing.md,
     borderRadius: DesignTokens.radii.sm,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    backgroundColor: DesignTokens.colors.dangerTint,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.25)',
+    borderColor: DesignTokens.colors.dangerBorder,
   },
   unauthenticatedCol: {
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   unauthHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   gLogoCircle: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
@@ -243,39 +241,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardTitle: {
-    fontSize: 15,
-    fontWeight: '600',
+    ...DesignTokens.typography.bodyBold,
     color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.2,
   },
   cardSubtitle: {
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
     color: DesignTokens.colors.textSecondary,
-    marginTop: 2,
+    marginTop: DesignTokens.spacing.xxs,
     lineHeight: 16,
   },
   errorText: {
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
     color: DesignTokens.colors.accentRose,
   },
   googleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: DesignTokens.colors.white,
     borderRadius: DesignTokens.radii.md,
-    paddingVertical: 12,
-    gap: 8,
-    shadowColor: '#FFFFFF',
+    paddingVertical: DesignTokens.spacing.base,
+    gap: DesignTokens.spacing.md,
+    shadowColor: DesignTokens.colors.white,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 6,
     elevation: 4,
   },
   googleBtnText: {
-    color: '#0B0F17',
-    fontSize: 14,
-    fontWeight: '700',
+    ...DesignTokens.typography.button,
+    color: DesignTokens.colors.bgPrimary,
     letterSpacing: -0.2,
   },
 });

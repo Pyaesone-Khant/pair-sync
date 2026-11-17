@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { DesignTokens } from '../../constants/theme';
 import { useLocationStore } from '../stores/location-store';
 import { calculateProximityRadar } from '../utils/radar';
 
@@ -60,7 +61,7 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
             <Text style={styles.partnerName}>{partnerName}</Text>
             {isPeerViewingMe && (
               <View style={styles.liveBadge}>
-                <Ionicons name="eye" size={11} color="#EF4444" />
+                <Ionicons name="eye" size={11} color={DesignTokens.colors.accentDanger} />
                 <Text style={styles.liveBadgeText}>Live</Text>
               </View>
             )}
@@ -83,7 +84,13 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
                   : 'battery-half'
               }
               size={13}
-              color={peerTelemetry.isCharging ? '#10B981' : isLowBattery ? '#EF4444' : '#E5E7EB'}
+              color={
+                peerTelemetry.isCharging
+                  ? DesignTokens.colors.accentEmerald
+                  : isLowBattery
+                  ? DesignTokens.colors.accentDanger
+                  : DesignTokens.colors.textLight
+              }
             />
             <Text style={styles.batteryText}>{peerTelemetry.batteryPercent}%</Text>
           </View>
@@ -101,7 +108,7 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
                 : 'home-outline'
             }
             size={13}
-            color="#38BDF8"
+            color={DesignTokens.colors.accentCyan}
           />
           <Text style={styles.statusPillText}>
             {peerTelemetry.motionActivity === 'Driving'
@@ -123,14 +130,14 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
         <TouchableOpacity
           style={[styles.actionButton, styles.chatButton]}
           onPress={onOpenChat}>
-          <Ionicons name="chatbubble-ellipses-outline" size={17} color="#FFFFFF" />
+          <Ionicons name="chatbubble-ellipses-outline" size={17} color={DesignTokens.colors.white} />
           <Text style={styles.chatButtonText}>Message</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.actionButton, styles.callButton]}
           onPress={onInitiateCall}>
-          <Ionicons name="call" size={17} color="#FFFFFF" />
+          <Ionicons name="call" size={17} color={DesignTokens.colors.white} />
           <Text style={styles.callButtonText}>Call</Text>
         </TouchableOpacity>
       </View>
@@ -140,34 +147,34 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: '#151B26',
-    borderRadius: 18,
-    padding: 16,
-    marginHorizontal: 16,
-    marginVertical: 4,
-    shadowColor: '#000',
+    backgroundColor: DesignTokens.colors.bgCard,
+    borderRadius: DesignTokens.radii.xl,
+    padding: DesignTokens.spacing.xl,
+    marginHorizontal: DesignTokens.spacing.xl,
+    marginVertical: DesignTokens.spacing.xs,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 8,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: DesignTokens.spacing.base,
   },
   avatarCircle: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: '#F43F5E',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentRose,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: DesignTokens.spacing.base,
     borderWidth: 1.5,
-    borderColor: '#FFFFFF',
+    borderColor: DesignTokens.colors.white,
     overflow: 'hidden',
   },
   avatarImage: {
@@ -175,9 +182,8 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   avatarText: {
-    color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: 'bold',
+    ...DesignTokens.typography.modalTitle,
+    color: DesignTokens.colors.white,
   },
   infoCol: {
     flex: 1,
@@ -185,110 +191,108 @@ const styles = StyleSheet.create({
   nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: DesignTokens.spacing.md,
   },
   partnerName: {
-    color: '#F8FAFC',
-    fontSize: 18,
-    fontWeight: '600',
+    ...DesignTokens.typography.sectionHeading,
+    fontWeight: DesignTokens.typography.weights.semibold,
+    color: DesignTokens.colors.textPrimary,
   },
   liveBadge: {
-    backgroundColor: 'rgba(244, 63, 94, 0.15)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
+    backgroundColor: DesignTokens.colors.roseTint,
+    paddingHorizontal: DesignTokens.spacing.md,
+    paddingVertical: DesignTokens.spacing.xxs,
+    borderRadius: DesignTokens.radii.md,
     borderWidth: 1,
-    borderColor: '#F43F5E',
+    borderColor: DesignTokens.colors.accentRose,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: DesignTokens.spacing.xs,
   },
   liveBadgeText: {
-    color: '#F43F5E',
-    fontSize: 11,
-    fontWeight: 'bold',
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.accentRose,
   },
   distanceText: {
-    color: '#94A3B8',
-    fontSize: 13,
-    marginTop: 2,
+    ...DesignTokens.typography.caption,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textSecondary,
+    marginTop: DesignTokens.spacing.xxs,
   },
   batteryPill: {
-    backgroundColor: '#1E293B',
-    paddingHorizontal: 10,
+    backgroundColor: DesignTokens.colors.bgElevated,
+    paddingHorizontal: DesignTokens.spacing.compact,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: DesignTokens.radii.base,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   batteryPillWarning: {
-    backgroundColor: 'rgba(244, 63, 94, 0.25)',
+    backgroundColor: DesignTokens.colors.roseTintMedium,
     borderWidth: 1,
-    borderColor: '#F43F5E',
+    borderColor: DesignTokens.colors.accentRose,
   },
   batteryText: {
-    color: '#F8FAFC',
-    fontSize: 12,
-    fontWeight: '600',
+    ...DesignTokens.typography.metaBold,
+    color: DesignTokens.colors.textPrimary,
   },
   telemetryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    marginBottom: 14,
+    gap: DesignTokens.spacing.compact,
+    marginBottom: DesignTokens.spacing.lg,
   },
   statusPill: {
-    backgroundColor: '#1E293B',
-    paddingHorizontal: 10,
+    backgroundColor: DesignTokens.colors.bgElevated,
+    paddingHorizontal: DesignTokens.spacing.compact,
     paddingVertical: 5,
-    borderRadius: 8,
+    borderRadius: DesignTokens.radii.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   statusPillText: {
-    color: '#E2E8F0',
-    fontSize: 12,
-    fontWeight: '500',
+    ...DesignTokens.typography.meta,
+    color: DesignTokens.colors.textLight,
   },
   etaText: {
-    color: '#94A3B8',
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
+    color: DesignTokens.colors.textSecondary,
   },
   actionsRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: DesignTokens.spacing.compact,
   },
   actionButton: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingVertical: DesignTokens.spacing.base,
+    borderRadius: DesignTokens.radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    gap: 8,
+    gap: DesignTokens.spacing.md,
   },
   chatButton: {
-    backgroundColor: '#1E293B',
+    backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   chatButtonText: {
-    color: '#F8FAFC',
-    fontSize: 15,
-    fontWeight: '600',
+    ...DesignTokens.typography.bodyBold,
+    color: DesignTokens.colors.textPrimary,
   },
   callButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: DesignTokens.colors.accentEmerald,
   },
   callButtonText: {
-    color: '#0B0F17',
-    fontSize: 15,
-    fontWeight: '700',
+    ...DesignTokens.typography.bodyBold,
+    fontWeight: DesignTokens.typography.weights.bold,
+    color: DesignTokens.colors.bgPrimary,
   },
 });

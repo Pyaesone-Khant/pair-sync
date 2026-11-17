@@ -74,7 +74,7 @@ export const LoginScreen: React.FC = () => {
 
           <View style={styles.featureRow}>
             <View style={styles.featureIconBadge}>
-              <Ionicons name="chatbubbles" size={20} color="#F43F5E" />
+              <Ionicons name="chatbubbles" size={20} color={DesignTokens.colors.accentRose} />
             </View>
             <Text style={styles.featureTitle}>1-to-1 Calls & Chat</Text>
           </View>
@@ -97,10 +97,10 @@ export const LoginScreen: React.FC = () => {
             activeOpacity={0.85}
             accessibilityLabel="Continue with Google">
             {isLoading ? (
-              <ActivityIndicator size="small" color="#0B0F17" />
+              <ActivityIndicator size="small" color={DesignTokens.colors.bgPrimary} />
             ) : (
               <>
-                <Ionicons name="logo-google" size={20} color="#EA4335" />
+                <Ionicons name="logo-google" size={20} color={DesignTokens.colors.brandGoogle} />
                 <Text style={styles.googleBtnText}>Continue with Google</Text>
               </>
             )}
@@ -114,23 +114,23 @@ export const LoginScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
   },
   container: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: DesignTokens.spacing.xxxl,
     justifyContent: 'space-between',
-    paddingVertical: 24,
+    paddingVertical: DesignTokens.spacing.xxxl,
   },
   heroSection: {
     alignItems: 'center',
-    paddingTop: 16,
+    paddingTop: DesignTokens.spacing.xl,
   },
   iconContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
-    shadowColor: '#38BDF8',
+    marginBottom: DesignTokens.spacing.xl,
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 18,
@@ -139,98 +139,94 @@ const styles = StyleSheet.create({
   brandLogo: {
     width: 96,
     height: 96,
-    borderRadius: 24,
+    borderRadius: DesignTokens.radii.modal,
     borderWidth: 1.5,
-    borderColor: 'rgba(56, 189, 248, 0.35)',
+    borderColor: DesignTokens.colors.cyanBorderMedium,
   },
   brandTitle: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#F8FAFC',
-    letterSpacing: -0.6,
+    ...DesignTokens.typography.heroTitle,
+    color: DesignTokens.colors.textPrimary,
   },
   featureCardsContainer: {
-    backgroundColor: '#151B26',
-    borderRadius: 24,
-    padding: 20,
+    backgroundColor: DesignTokens.colors.bgCard,
+    borderRadius: DesignTokens.radii.modal,
+    padding: DesignTokens.spacing.xxl,
     borderWidth: 1,
-    borderColor: '#232B3A',
-    gap: 18,
-    marginVertical: 12,
+    borderColor: DesignTokens.colors.borderSubtle,
+    gap: DesignTokens.spacing.card,
+    marginVertical: DesignTokens.spacing.base,
   },
   featureRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: DesignTokens.spacing.xl,
   },
   featureIconBadge: {
     width: 42,
     height: 42,
-    borderRadius: 13,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.lg,
+    backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
     alignItems: 'center',
     justifyContent: 'center',
   },
   featureTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#F8FAFC',
+    ...DesignTokens.typography.bodyLg,
+    color: DesignTokens.colors.textPrimary,
     letterSpacing: -0.2,
   },
   featureSubtitle: {
-    fontSize: 12,
+    ...DesignTokens.typography.screenSubtitle,
     lineHeight: 17,
-    color: '#64748B',
+    color: DesignTokens.colors.textMuted,
   },
   actionSection: {
-    gap: 12,
-    paddingBottom: 8,
+    gap: DesignTokens.spacing.base,
+    paddingBottom: DesignTokens.spacing.md,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.dangerTint,
+    paddingVertical: DesignTokens.spacing.compact,
+    paddingHorizontal: DesignTokens.spacing.lg,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.25)',
+    borderColor: DesignTokens.colors.dangerBorder,
   },
   errorText: {
     flex: 1,
-    fontSize: 12,
+    ...DesignTokens.typography.meta,
     color: DesignTokens.colors.accentRose,
-    fontWeight: '500',
   },
   googleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingVertical: 16,
-    shadowColor: '#000',
+    gap: DesignTokens.spacing.base,
+    backgroundColor: DesignTokens.colors.white,
+    borderRadius: DesignTokens.radii.card,
+    paddingVertical: DesignTokens.spacing.xl,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 4,
   },
   googleBtnText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#0B0F17',
+    ...DesignTokens.typography.bodyLg,
+    color: DesignTokens.colors.bgPrimary,
     letterSpacing: -0.2,
   },
   disclaimerText: {
-    fontSize: 11,
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.regular,
     lineHeight: 16,
-    color: '#475569',
+    color: DesignTokens.colors.textDim,
     textAlign: 'center',
-    paddingHorizontal: 8,
-    marginTop: 4,
+    paddingHorizontal: DesignTokens.spacing.md,
+    marginTop: DesignTokens.spacing.xs,
   },
 });

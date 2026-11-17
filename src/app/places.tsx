@@ -26,6 +26,7 @@ import {
   PLACE_ICON_CATEGORIES,
   PlaceCategory,
 } from '../constants/place-icons';
+import { DesignTokens } from '../constants/theme';
 
 export interface SafePlace {
   id: string;
@@ -280,7 +281,7 @@ export default function PlacesScreen() {
               onPress={openAddModal}
               activeOpacity={0.8}
               accessibilityLabel="Add Safe Place">
-              <Ionicons name="pin" size={20} color="#0B0F17" />
+              <Ionicons name="pin" size={20} color={DesignTokens.colors.bgPrimary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -304,14 +305,14 @@ export default function PlacesScreen() {
                     <Ionicons
                       name={(item.icon as keyof typeof Ionicons.glyphMap) || 'location'}
                       size={20}
-                      color={item.partnerPresent ? '#10B981' : '#38BDF8'}
+                      color={item.partnerPresent ? DesignTokens.colors.accentEmerald : DesignTokens.colors.accentCyan}
                     />
                   </View>
 
                   <View style={styles.nameAndCategoryCol}>
                     <Text style={styles.placeName}>{item.name}</Text>
                     <View style={styles.geofenceChipRow}>
-                      <Ionicons name="radio-outline" size={12} color="#38BDF8" />
+                      <Ionicons name="radio-outline" size={12} color={DesignTokens.colors.accentCyan} />
                       <Text style={styles.radiusChipText}>{item.radiusMeters}m perimeter</Text>
                     </View>
                   </View>
@@ -326,7 +327,7 @@ export default function PlacesScreen() {
                   <Ionicons
                     name={item.partnerPresent ? 'radio' : 'radio-outline'}
                     size={11}
-                    color={item.partnerPresent ? '#10B981' : '#64748B'}
+                    color={item.partnerPresent ? DesignTokens.colors.accentEmerald : DesignTokens.colors.textMuted}
                   />
                   <Text
                     style={[
@@ -343,13 +344,13 @@ export default function PlacesScreen() {
               {/* Card Meta Row */}
               <View style={styles.cardMetaRow}>
                 <View style={styles.eventInfoRow}>
-                  <Ionicons name="pricetag-outline" size={12} color="#64748B" />
+                  <Ionicons name="pricetag-outline" size={12} color={DesignTokens.colors.textMuted} />
                   <Text style={styles.categoryBadgeText}>
                     {item.category.charAt(0).toUpperCase() + item.category.slice(1)}
                   </Text>
                 </View>
                 <View style={styles.coordInfoRow}>
-                  <Ionicons name="compass-outline" size={12} color="#64748B" />
+                  <Ionicons name="compass-outline" size={12} color={DesignTokens.colors.textMuted} />
                   <Text style={styles.coordText}>
                     {item.latitude.toFixed(4)}°, {item.longitude.toFixed(4)}°
                   </Text>
@@ -365,7 +366,7 @@ export default function PlacesScreen() {
                   <Ionicons
                     name={item.partnerPresent ? 'checkmark-circle' : 'time-outline'}
                     size={14}
-                    color={item.partnerPresent ? '#10B981' : '#64748B'}
+                    color={item.partnerPresent ? DesignTokens.colors.accentEmerald : DesignTokens.colors.textMuted}
                   />
                   <Text style={styles.lastEventText}>{item.lastEvent}</Text>
                 </View>
@@ -376,14 +377,14 @@ export default function PlacesScreen() {
                     style={styles.actionIconBtn}
                     onPress={() => openEditModal(item)}
                     accessibilityLabel={`Edit ${item.name}`}>
-                    <Ionicons name="pencil-sharp" size={15} color="#94A3B8" />
+                    <Ionicons name="pencil-sharp" size={15} color={DesignTokens.colors.textSecondary} />
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     style={[styles.actionIconBtn, styles.deleteIconBtn]}
                     onPress={() => handleDeletePlace(item.id, item.name)}
                     accessibilityLabel={`Delete ${item.name}`}>
-                    <Ionicons name="trash-outline" size={15} color="#F43F5E" />
+                    <Ionicons name="trash-outline" size={15} color={DesignTokens.colors.accentRose} />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -392,14 +393,14 @@ export default function PlacesScreen() {
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <View style={styles.emptyIconBadge}>
-                <Ionicons name="shield-checkmark-outline" size={38} color="#38BDF8" />
+                <Ionicons name="shield-checkmark-outline" size={38} color={DesignTokens.colors.accentCyan} />
               </View>
               <Text style={styles.emptyTitle}>No Safe Places Configured</Text>
               <Text style={styles.emptySubtitle}>
                 Create geofenced zones (like Home or Office) to receive private automated arrival and departure alerts.
               </Text>
               <TouchableOpacity style={styles.emptyAddBtn} onPress={openAddModal} activeOpacity={0.85}>
-                <Ionicons name="pin" size={17} color="#0B0F17" />
+                <Ionicons name="pin" size={17} color={DesignTokens.colors.bgPrimary} />
                 <Text style={styles.emptyAddBtnText}>Add Safe Place</Text>
               </TouchableOpacity>
             </View>
@@ -426,7 +427,7 @@ export default function PlacesScreen() {
                   <TouchableOpacity
                     style={styles.modalCloseBtn}
                     onPress={() => setModalVisible(false)}>
-                    <Ionicons name="close" size={20} color="#94A3B8" />
+                    <Ionicons name="close" size={20} color={DesignTokens.colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
@@ -454,8 +455,8 @@ export default function PlacesScreen() {
                       <Circle
                         center={targetCoord}
                         radius={radiusInput}
-                        fillColor="rgba(56, 189, 248, 0.25)"
-                        strokeColor="#38BDF8"
+                        fillColor={DesignTokens.colors.cyanBorderSoft}
+                        strokeColor={DesignTokens.colors.accentCyan}
                         strokeWidth={2}
                       />
                       <Marker coordinate={targetCoord} />
@@ -463,12 +464,12 @@ export default function PlacesScreen() {
 
                     {/* Expand Floating Badge */}
                     <View style={styles.expandActionBadge}>
-                      <Ionicons name="expand" size={13} color="#0B0F17" />
+                      <Ionicons name="expand" size={13} color={DesignTokens.colors.bgPrimary} />
                       <Text style={styles.expandActionBadgeText}>Expand & Pinpoint</Text>
                     </View>
 
                     <View style={styles.mapRadiusBadge}>
-                      <Ionicons name="radio-outline" size={12} color="#38BDF8" />
+                      <Ionicons name="radio-outline" size={12} color={DesignTokens.colors.accentCyan} />
                       <Text style={styles.mapRadiusBadgeText}>
                         {radiusInput}m Perimeter • Tap to expand map
                       </Text>
@@ -481,7 +482,7 @@ export default function PlacesScreen() {
                     onPress={handleUseCurrentLocation}
                     activeOpacity={0.7}
                     accessibilityLabel="Use Current Location">
-                    <Ionicons name="locate" size={15} color="#38BDF8" />
+                    <Ionicons name="locate" size={15} color={DesignTokens.colors.accentCyan} />
                     <Text style={styles.currentLocationBtnText}>Center on My Current GPS Location</Text>
                   </TouchableOpacity>
 
@@ -491,24 +492,24 @@ export default function PlacesScreen() {
                     onPress={handleOpenPinpoint}
                     activeOpacity={0.8}
                     accessibilityLabel="Open Full Screen Precision Map">
-                    <Ionicons name="scan" size={16} color="#0B0F17" />
+                    <Ionicons name="scan" size={16} color={DesignTokens.colors.bgPrimary} />
                     <Text style={styles.expandFullMapBtnText}>Open Precision Map Mode (Full Screen)</Text>
                   </TouchableOpacity>
 
                   {/* Name Input */}
                   <Text style={styles.inputLabel}>Place Name</Text>
                   <View style={styles.inputContainer}>
-                    <Ionicons name="bookmark-outline" size={16} color="#64748B" style={styles.inputIcon} />
+                    <Ionicons name="bookmark-outline" size={16} color={DesignTokens.colors.textMuted} style={styles.inputIcon} />
                     <TextInput
                       style={styles.modalInput}
                       placeholder="e.g. Home, Office, Gym, Studio"
-                      placeholderTextColor="#64748B"
+                      placeholderTextColor={DesignTokens.colors.textMuted}
                       value={nameInput}
                       onChangeText={setNameInput}
                     />
                     {nameInput.length > 0 && (
                       <TouchableOpacity onPress={() => setNameInput('')}>
-                        <Ionicons name="close-circle" size={16} color="#64748B" />
+                        <Ionicons name="close-circle" size={16} color={DesignTokens.colors.textMuted} />
                       </TouchableOpacity>
                     )}
                   </View>
@@ -520,7 +521,7 @@ export default function PlacesScreen() {
                       <Ionicons
                         name={(selectedIcon as keyof typeof Ionicons.glyphMap) || 'location'}
                         size={15}
-                        color="#38BDF8"
+                        color={DesignTokens.colors.accentCyan}
                       />
                       <Text style={styles.selectedIconPreviewText}>{currentIconMetadata.label}</Text>
                     </View>
@@ -578,7 +579,7 @@ export default function PlacesScreen() {
                             <Ionicons
                               name={iconItem.name as keyof typeof Ionicons.glyphMap}
                               size={20}
-                              color={isSelected ? '#38BDF8' : '#94A3B8'}
+                              color={isSelected ? DesignTokens.colors.accentCyan : DesignTokens.colors.textSecondary}
                             />
                             <Text
                               numberOfLines={1}
@@ -624,7 +625,7 @@ export default function PlacesScreen() {
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.saveBtn} onPress={handleSavePlace}>
-                      <Ionicons name="checkmark" size={16} color="#0B0F17" />
+                      <Ionicons name="checkmark" size={16} color={DesignTokens.colors.bgPrimary} />
                       <Text style={styles.saveBtnText}>Save Safe Place</Text>
                     </TouchableOpacity>
                   </View>
@@ -640,16 +641,16 @@ export default function PlacesScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0B0F17',
+    backgroundColor: DesignTokens.colors.bgPrimary,
   },
   container: {
     flex: 1,
     paddingBottom: 70,
   },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 12,
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    paddingTop: DesignTokens.spacing.xl,
+    paddingBottom: DesignTokens.spacing.base,
   },
   headerTitleRow: {
     flexDirection: 'row',
@@ -658,29 +659,26 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     flex: 1,
-    marginRight: 12,
+    marginRight: DesignTokens.spacing.base,
   },
   title: {
-    color: '#F8FAFC',
-    fontSize: 22,
-    fontWeight: '700',
-    letterSpacing: -0.5,
+    color: DesignTokens.colors.textPrimary,
+    ...DesignTokens.typography.screenTitle,
   },
   subtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.screenSubtitle,
     marginTop: 3,
-    fontWeight: '400',
   },
   addBtn: {
-    backgroundColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.accentCyan,
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: DesignTokens.radii.base,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    shadowColor: '#38BDF8',
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -689,65 +687,62 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#151B26',
-    marginHorizontal: 16,
-    marginBottom: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
+    backgroundColor: DesignTokens.colors.bgCard,
+    marginHorizontal: DesignTokens.spacing.xl,
+    marginBottom: DesignTokens.spacing.md,
+    paddingHorizontal: DesignTokens.spacing.lg,
+    paddingVertical: DesignTokens.spacing.md,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   statusBannerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: DesignTokens.spacing.sm,
   },
   statusIndicatorDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
-    backgroundColor: '#10B981',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.accentEmerald,
   },
   statusBannerTitle: {
-    color: '#E2E8F0',
-    fontSize: 12,
-    fontWeight: '500',
+    color: DesignTokens.colors.textLight,
+    ...DesignTokens.typography.meta,
   },
   statusBannerDivider: {
-    color: '#475569',
-    fontSize: 12,
+    color: DesignTokens.colors.textDim,
+    ...DesignTokens.typography.screenSubtitle,
   },
   statusBannerHighlight: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.metaBold,
   },
   engineBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
-    paddingHorizontal: 8,
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.cyanTintSubtle,
+    paddingHorizontal: DesignTokens.spacing.md,
     paddingVertical: 3,
-    borderRadius: 8,
+    borderRadius: DesignTokens.radii.sm,
   },
   engineBadgeText: {
-    color: '#38BDF8',
-    fontSize: 10,
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.micro,
   },
   listContent: {
-    padding: 16,
-    gap: 14,
+    padding: DesignTokens.spacing.xl,
+    gap: DesignTokens.spacing.lg,
   },
   placeCard: {
-    backgroundColor: '#151B26',
-    borderRadius: 18,
-    padding: 16,
+    backgroundColor: DesignTokens.colors.bgCard,
+    borderRadius: DesignTokens.radii.xl,
+    padding: DesignTokens.spacing.xl,
     borderWidth: 1,
-    borderColor: '#232B3A',
-    shadowColor: '#000',
+    borderColor: DesignTokens.colors.borderSubtle,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -760,109 +755,105 @@ const styles = StyleSheet.create({
   cardHeaderLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: DesignTokens.spacing.base,
     flex: 1,
   },
   iconCircle: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: DesignTokens.radii.full,
     justifyContent: 'center',
     alignItems: 'center',
   },
   iconCircleActive: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+    backgroundColor: DesignTokens.colors.emeraldTintMedium,
     borderWidth: 1.5,
-    borderColor: '#10B981',
+    borderColor: DesignTokens.colors.accentEmerald,
   },
   iconCircleInactive: {
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+    backgroundColor: DesignTokens.colors.cyanTintSubtle,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   nameAndCategoryCol: {
     flex: 1,
   },
   placeName: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontWeight: '600',
-    letterSpacing: -0.3,
+    color: DesignTokens.colors.textPrimary,
+    ...DesignTokens.typography.cardTitle,
   },
   geofenceChipRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
+    gap: DesignTokens.spacing.xs,
+    marginTop: DesignTokens.spacing.xxs,
   },
   radiusChipText: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '500',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.meta,
   },
   presenceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.xs,
+    paddingHorizontal: DesignTokens.spacing.compact,
+    paddingVertical: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
   },
   presenceBadgeActive: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderColor: '#10B981',
+    backgroundColor: DesignTokens.colors.emeraldTintMedium,
+    borderColor: DesignTokens.colors.accentEmerald,
   },
   presenceBadgeInactive: {
-    backgroundColor: '#1E293B',
-    borderColor: '#334155',
+    backgroundColor: DesignTokens.colors.bgElevated,
+    borderColor: DesignTokens.colors.borderFocus,
   },
   presenceBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    ...DesignTokens.typography.badge,
   },
   presenceBadgeTextActive: {
-    color: '#10B981',
+    color: DesignTokens.colors.accentEmerald,
   },
   presenceBadgeTextInactive: {
-    color: '#94A3B8',
+    color: DesignTokens.colors.textSecondary,
   },
   cardMetaRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 12,
+    marginTop: DesignTokens.spacing.base,
   },
   eventInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: DesignTokens.spacing.xs,
   },
   categoryBadgeText: {
-    color: '#64748B',
-    fontSize: 11,
-    fontWeight: '600',
+    color: DesignTokens.colors.textMuted,
+    ...DesignTokens.typography.badge,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   lastEventText: {
-    color: '#94A3B8',
-    fontSize: 12,
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.screenSubtitle,
   },
   coordInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: DesignTokens.spacing.xs,
   },
   coordText: {
-    color: '#64748B',
-    fontSize: 11,
+    color: DesignTokens.colors.textMuted,
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.regular,
     fontVariant: ['tabular-nums'],
   },
   cardDivider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    marginVertical: 12,
+    backgroundColor: DesignTokens.colors.hairline,
+    marginVertical: DesignTokens.spacing.base,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -872,123 +863,120 @@ const styles = StyleSheet.create({
   cardFooterLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: DesignTokens.spacing.sm,
     flex: 1,
   },
   cardActionGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: DesignTokens.spacing.md,
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 70,
     paddingHorizontal: 28,
-    gap: 12,
+    gap: DesignTokens.spacing.base,
   },
   emptyIconBadge: {
     width: 68,
     height: 68,
-    borderRadius: 22,
-    backgroundColor: '#151B26',
+    borderRadius: DesignTokens.radii.pill,
+    backgroundColor: DesignTokens.colors.bgCard,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: DesignTokens.spacing.xs,
   },
   emptyTitle: {
-    color: '#F8FAFC',
-    fontSize: 18,
-    fontWeight: '700',
-    letterSpacing: -0.3,
+    color: DesignTokens.colors.textPrimary,
+    ...DesignTokens.typography.sectionHeading,
   },
   emptySubtitle: {
-    color: '#94A3B8',
-    fontSize: 13,
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.caption,
+    fontWeight: DesignTokens.typography.weights.regular,
     textAlign: 'center',
     lineHeight: 19,
   },
   emptyAddBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#38BDF8',
-    paddingVertical: 12,
-    paddingHorizontal: 22,
-    borderRadius: 12,
-    marginTop: 8,
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.accentCyan,
+    paddingVertical: DesignTokens.spacing.base,
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    borderRadius: DesignTokens.radii.base,
+    marginTop: DesignTokens.spacing.md,
   },
   emptyAddBtnText: {
-    color: '#0B0F17',
-    fontSize: 14,
-    fontWeight: '700',
+    color: DesignTokens.colors.bgPrimary,
+    ...DesignTokens.typography.button,
   },
   actionIconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 10,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.md,
+    backgroundColor: DesignTokens.colors.bgElevated,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   deleteIconBtn: {
-    backgroundColor: 'rgba(244, 63, 94, 0.1)',
-    borderColor: 'rgba(244, 63, 94, 0.3)',
+    backgroundColor: DesignTokens.colors.roseTintSubtle,
+    borderColor: DesignTokens.colors.roseBorder,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: DesignTokens.colors.scrimModal,
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#151B26',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    backgroundColor: DesignTokens.colors.bgCard,
+    borderTopLeftRadius: DesignTokens.radii.modal,
+    borderTopRightRadius: DesignTokens.radii.modal,
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    paddingTop: DesignTokens.spacing.xxl,
     paddingBottom: 28,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
     maxHeight: '90%',
   },
   modalHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 16,
+    marginBottom: DesignTokens.spacing.xl,
   },
   modalTitle: {
-    color: '#F8FAFC',
-    fontSize: 20,
-    fontWeight: '700',
+    color: DesignTokens.colors.textPrimary,
+    ...DesignTokens.typography.modalTitle,
   },
   modalSubtitle: {
-    color: '#94A3B8',
-    fontSize: 12,
-    marginTop: 2,
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.screenSubtitle,
+    marginTop: DesignTokens.spacing.xxs,
   },
   modalCloseBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: '#1E293B',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.bgElevated,
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalScrollContent: {
-    paddingBottom: 10,
+    paddingBottom: DesignTokens.spacing.compact,
   },
   modalMapWrapper: {
     height: 140,
-    borderRadius: 16,
+    borderRadius: DesignTokens.radii.card,
     overflow: 'hidden',
-    marginBottom: 16,
+    marginBottom: DesignTokens.spacing.xl,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
     position: 'relative',
   },
   modalMap: {
@@ -996,105 +984,99 @@ const styles = StyleSheet.create({
   },
   mapRadiusBadge: {
     position: 'absolute',
-    bottom: 8,
-    right: 8,
-    backgroundColor: 'rgba(11, 15, 23, 0.85)',
+    bottom: DesignTokens.spacing.md,
+    right: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.overlayDarkStrong,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
+    gap: DesignTokens.spacing.xs,
+    paddingHorizontal: DesignTokens.spacing.md,
+    paddingVertical: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.sm,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
   },
   mapRadiusBadgeText: {
-    color: '#38BDF8',
-    fontSize: 11,
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.badge,
   },
   inputLabel: {
-    color: '#CBD5E1',
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 10,
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    color: DesignTokens.colors.textLabel,
+    ...DesignTokens.typography.sectionLabel,
+    marginTop: DesignTokens.spacing.compact,
+    marginBottom: DesignTokens.spacing.sm,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#0B0F17',
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    backgroundColor: DesignTokens.colors.bgPrimary,
+    borderRadius: DesignTokens.radii.base,
+    paddingHorizontal: DesignTokens.spacing.base,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   inputIcon: {
-    marginRight: 8,
+    marginRight: DesignTokens.spacing.md,
   },
   modalInput: {
     flex: 1,
-    paddingVertical: 12,
-    color: '#F8FAFC',
-    fontSize: 15,
+    paddingVertical: DesignTokens.spacing.base,
+    color: DesignTokens.colors.textPrimary,
+    ...DesignTokens.typography.body,
   },
   iconHubHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 6,
+    marginTop: DesignTokens.spacing.compact,
+    marginBottom: DesignTokens.spacing.sm,
   },
   selectedIconPreviewPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(56, 189, 248, 0.12)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.sm,
+    backgroundColor: DesignTokens.colors.cyanTint,
+    paddingHorizontal: DesignTokens.spacing.compact,
+    paddingVertical: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: 'rgba(56, 189, 248, 0.3)',
+    borderColor: DesignTokens.colors.cyanBorder,
   },
   selectedIconPreviewText: {
-    color: '#38BDF8',
-    fontSize: 11,
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.badge,
   },
   categoryFilterScroll: {
-    gap: 8,
-    paddingVertical: 4,
-    marginBottom: 10,
+    gap: DesignTokens.spacing.md,
+    paddingVertical: DesignTokens.spacing.xs,
+    marginBottom: DesignTokens.spacing.compact,
   },
   categoryFilterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: '#0B0F17',
+    paddingHorizontal: DesignTokens.spacing.base,
+    paddingVertical: DesignTokens.spacing.sm,
+    borderRadius: DesignTokens.radii.card,
+    backgroundColor: DesignTokens.colors.bgPrimary,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   categoryFilterChipActive: {
-    backgroundColor: '#1E293B',
-    borderColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.bgElevated,
+    borderColor: DesignTokens.colors.accentCyan,
   },
   categoryFilterChipText: {
-    color: '#94A3B8',
-    fontSize: 12,
-    fontWeight: '500',
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.meta,
   },
   categoryFilterChipTextActive: {
-    color: '#38BDF8',
-    fontWeight: '700',
+    color: DesignTokens.colors.accentCyan,
+    fontWeight: DesignTokens.typography.weights.bold,
   },
   iconGridContainer: {
     height: 180,
-    backgroundColor: '#0B0F17',
-    borderRadius: 14,
+    backgroundColor: DesignTokens.colors.bgPrimary,
+    borderRadius: DesignTokens.radii.lg,
     borderWidth: 1,
-    borderColor: '#232B3A',
+    borderColor: DesignTokens.colors.borderSubtle,
     overflow: 'hidden',
   },
   iconGridScrollView: {
@@ -1103,152 +1085,149 @@ const styles = StyleSheet.create({
   iconGridContent: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    padding: 8,
-    gap: 8,
+    padding: DesignTokens.spacing.md,
+    gap: DesignTokens.spacing.md,
     justifyContent: 'flex-start',
   },
   iconGridTile: {
     width: '23%',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    borderRadius: 10,
-    backgroundColor: '#151B26',
+    paddingVertical: DesignTokens.spacing.compact,
+    paddingHorizontal: DesignTokens.spacing.xs,
+    borderRadius: DesignTokens.radii.md,
+    backgroundColor: DesignTokens.colors.bgCard,
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: DesignTokens.colors.bgElevated,
   },
   iconGridTileSelected: {
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
-    borderColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.cyanTintMedium,
+    borderColor: DesignTokens.colors.accentCyan,
   },
   iconTileLabel: {
-    fontSize: 10,
-    color: '#64748B',
-    marginTop: 4,
+    ...DesignTokens.typography.micro,
+    fontWeight: DesignTokens.typography.weights.regular,
+    color: DesignTokens.colors.textMuted,
+    marginTop: DesignTokens.spacing.xs,
     textAlign: 'center',
   },
   iconTileLabelSelected: {
-    color: '#38BDF8',
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    fontWeight: DesignTokens.typography.weights.semibold,
   },
   radiusRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: DesignTokens.spacing.md,
   },
   radiusBtn: {
     flex: 1,
-    backgroundColor: '#0B0F17',
-    paddingVertical: 10,
-    borderRadius: 10,
+    backgroundColor: DesignTokens.colors.bgPrimary,
+    paddingVertical: DesignTokens.spacing.compact,
+    borderRadius: DesignTokens.radii.md,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   radiusBtnActive: {
-    backgroundColor: '#38BDF8',
-    borderColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.accentCyan,
+    borderColor: DesignTokens.colors.accentCyan,
   },
   radiusBtnText: {
-    color: '#94A3B8',
-    fontSize: 12,
-    fontWeight: '600',
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.metaBold,
   },
   radiusBtnTextActive: {
-    color: '#0B0F17',
+    color: DesignTokens.colors.bgPrimary,
   },
   modalButtonsRow: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 20,
-    marginBottom: 8,
+    gap: DesignTokens.spacing.base,
+    marginTop: DesignTokens.spacing.xxl,
+    marginBottom: DesignTokens.spacing.md,
   },
   cancelBtn: {
     flex: 1,
-    backgroundColor: '#1E293B',
-    paddingVertical: 14,
-    borderRadius: 12,
+    backgroundColor: DesignTokens.colors.bgElevated,
+    paddingVertical: DesignTokens.spacing.lg,
+    borderRadius: DesignTokens.radii.base,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: DesignTokens.colors.borderFocus,
   },
   cancelBtnText: {
-    color: '#94A3B8',
-    fontWeight: '600',
-    fontSize: 14,
+    color: DesignTokens.colors.textSecondary,
+    ...DesignTokens.typography.label,
   },
   saveBtn: {
     flex: 2,
-    backgroundColor: '#38BDF8',
+    backgroundColor: DesignTokens.colors.accentCyan,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 14,
-    borderRadius: 12,
+    gap: DesignTokens.spacing.sm,
+    paddingVertical: DesignTokens.spacing.lg,
+    borderRadius: DesignTokens.radii.base,
   },
   saveBtnText: {
-    color: '#0B0F17',
-    fontWeight: '700',
-    fontSize: 14,
+    color: DesignTokens.colors.bgPrimary,
+    ...DesignTokens.typography.button,
   },
   currentLocationBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#1E293B',
-    paddingVertical: 10,
-    borderRadius: 10,
+    gap: DesignTokens.spacing.sm,
+    backgroundColor: DesignTokens.colors.bgElevated,
+    paddingVertical: DesignTokens.spacing.compact,
+    borderRadius: DesignTokens.radii.md,
     borderWidth: 1,
-    borderColor: '#334155',
-    marginBottom: 8,
+    borderColor: DesignTokens.colors.borderFocus,
+    marginBottom: DesignTokens.spacing.md,
   },
   currentLocationBtnText: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '600',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.metaBold,
     letterSpacing: -0.2,
   },
   expandActionBadge: {
     position: 'absolute',
-    top: 10,
-    right: 10,
+    top: DesignTokens.spacing.compact,
+    right: DesignTokens.spacing.compact,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#38BDF8',
-    paddingHorizontal: 10,
+    backgroundColor: DesignTokens.colors.accentCyan,
+    paddingHorizontal: DesignTokens.spacing.compact,
     paddingVertical: 5,
-    borderRadius: 12,
-    shadowColor: '#000',
+    borderRadius: DesignTokens.radii.base,
+    shadowColor: DesignTokens.colors.black,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 3,
   },
   expandActionBadgeText: {
-    color: '#0B0F17',
-    fontSize: 11,
-    fontWeight: '700',
+    color: DesignTokens.colors.bgPrimary,
+    ...DesignTokens.typography.badge,
+    fontWeight: DesignTokens.typography.weights.bold,
   },
   expandFullMapBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
+    gap: DesignTokens.spacing.md,
+    backgroundColor: DesignTokens.colors.cyanTintMedium,
     borderWidth: 1,
-    borderColor: '#38BDF8',
+    borderColor: DesignTokens.colors.accentCyan,
     paddingVertical: 11,
-    borderRadius: 12,
-    marginTop: 4,
-    marginBottom: 16,
+    borderRadius: DesignTokens.radii.base,
+    marginTop: DesignTokens.spacing.xs,
+    marginBottom: DesignTokens.spacing.xl,
   },
   expandFullMapBtnText: {
-    color: '#38BDF8',
-    fontSize: 13,
-    fontWeight: '700',
+    color: DesignTokens.colors.accentCyan,
+    ...DesignTokens.typography.captionBold,
+    fontWeight: DesignTokens.typography.weights.bold,
   },
   precisionMarker: {
     alignItems: 'center',
@@ -1257,13 +1236,13 @@ const styles = StyleSheet.create({
   precisionMarkerInner: {
     width: 38,
     height: 38,
-    borderRadius: 19,
-    backgroundColor: '#0B0F17',
+    borderRadius: DesignTokens.radii.full,
+    backgroundColor: DesignTokens.colors.bgPrimary,
     borderWidth: 2,
-    borderColor: '#38BDF8',
+    borderColor: DesignTokens.colors.accentCyan,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#38BDF8',
+    shadowColor: DesignTokens.colors.accentCyan,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.45,
     shadowRadius: 8,
@@ -1279,7 +1258,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: '#38BDF8',
+    borderTopColor: DesignTokens.colors.accentCyan,
     marginTop: -1,
   },
 });

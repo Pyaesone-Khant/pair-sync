@@ -1,19 +1,16 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { DesignTokens } from '@/constants/theme';
 import { useChatStore } from '@/presentation/stores/chat-store';
 
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
   const unreadCount = useChatStore((state) => state.unreadCount);
 
   return (
     <NativeTabs
-      backgroundColor="#0B0F17"
-      indicatorColor="#1E293B"
-      labelStyle={{ selected: { color: '#38BDF8' } }}>
+      backgroundColor={DesignTokens.colors.bgPrimary}
+      indicatorColor={DesignTokens.colors.bgElevated}
+      labelStyle={{ selected: { color: DesignTokens.colors.accentCyan } }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Radar</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
@@ -37,7 +34,7 @@ export default function AppTabs() {
           md={{ default: 'chat_bubble', selected: 'chat_bubble' }}
         />
         {unreadCount > 0 ? (
-          <NativeTabs.Trigger.Badge selectedBackgroundColor="#38BDF8">
+          <NativeTabs.Trigger.Badge selectedBackgroundColor={DesignTokens.colors.accentCyan}>
             {unreadCount > 99 ? '99+' : String(unreadCount)}
           </NativeTabs.Trigger.Badge>
         ) : null}
