@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   bondBadgeActive: {
-    backgroundColor: DesignTokens.colors.emeraldTintMedium,
+    backgroundColor: DesignTokens.colors.emeraldTint,
     borderColor: DesignTokens.colors.accentEmerald,
   },
   bondBadgeInactive: {

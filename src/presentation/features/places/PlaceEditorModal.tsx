@@ -66,7 +66,7 @@ function PlaceEditorSheet({ title }: PlaceEditorSheetProps) {
                 <Circle
                   center={state.targetCoord}
                   radius={state.radiusInput}
-                  fillColor={DesignTokens.colors.cyanBorderSoft}
+                  fillColor={DesignTokens.colors.cyanTint}
                   strokeColor={DesignTokens.colors.accentCyan}
                   strokeWidth={2}
                 />
@@ -193,7 +193,7 @@ export function PlaceEditorModal() {
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
-    backgroundColor: DesignTokens.colors.scrimModal,
+    backgroundColor: DesignTokens.colors.scrim,
     justifyContent: 'flex-end',
   },
   modalContent: {
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: DesignTokens.spacing.md,
     right: DesignTokens.spacing.md,
-    backgroundColor: DesignTokens.colors.overlayDarkStrong,
+    backgroundColor: DesignTokens.colors.overlayDark,
     flexDirection: 'row',
     alignItems: 'center',
     gap: DesignTokens.spacing.xs,
@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: DesignTokens.spacing.md,
-    backgroundColor: DesignTokens.colors.cyanTintMedium,
+    backgroundColor: DesignTokens.colors.cyanTint,
     borderWidth: 1,
     borderColor: DesignTokens.colors.accentCyan,
     paddingVertical: 11,
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     fontWeight: DesignTokens.typography.weights.bold,
   },
   inputLabel: {
-    color: DesignTokens.colors.textLabel,
+    color: DesignTokens.colors.textSecondary,
     ...DesignTokens.typography.sectionLabel,
     marginTop: DesignTokens.spacing.compact,
     marginBottom: DesignTokens.spacing.sm,

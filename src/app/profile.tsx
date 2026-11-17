@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: DesignTokens.spacing.md,
     borderRadius: DesignTokens.radii.full,
     borderWidth: 1,
-    borderColor: DesignTokens.colors.cyanBorderSoft,
+    borderColor: DesignTokens.colors.cyanBorder,
   },
   metricBadgeText: {
     ...DesignTokens.typography.badge,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderRadius: DesignTokens.radii.lg,
     paddingVertical: DesignTokens.spacing.lg,
     borderWidth: 1,
-    borderColor: DesignTokens.colors.dangerBorderStrong,
+    borderColor: DesignTokens.colors.dangerBorder,
     marginTop: DesignTokens.spacing.md,
   },
   signOutBtnText: {

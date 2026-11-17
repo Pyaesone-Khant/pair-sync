@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: DesignTokens.radii.full,
-    backgroundColor: DesignTokens.colors.overlayFloating,
+    backgroundColor: DesignTokens.colors.overlayCard,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderFocus,
     alignItems: 'center',

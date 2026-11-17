@@ -115,7 +115,7 @@ export const PlaceIconHub = memo(function PlaceIconHub({
 
 const styles = StyleSheet.create({
   inputLabel: {
-    color: DesignTokens.colors.textLabel,
+    color: DesignTokens.colors.textSecondary,
     ...DesignTokens.typography.sectionLabel,
     marginTop: DesignTokens.spacing.compact,
     marginBottom: DesignTokens.spacing.sm,
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     borderColor: DesignTokens.colors.bgElevated,
   },
   iconGridTileSelected: {
-    backgroundColor: DesignTokens.colors.cyanTintMedium,
+    backgroundColor: DesignTokens.colors.cyanTint,
     borderColor: DesignTokens.colors.accentCyan,
   },
   iconTileLabel: {

@@ -39,7 +39,7 @@ export function RadarMapCanvas() {
             <Circle
               center={{ latitude: place.latitude, longitude: place.longitude }}
               radius={place.radiusMeters}
-              fillColor={DesignTokens.colors.cyanTintStrong}
+              fillColor={DesignTokens.colors.cyanTint}
               strokeColor={DesignTokens.colors.accentCyan}
               strokeWidth={1.5}
             />

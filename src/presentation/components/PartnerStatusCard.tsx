@@ -89,7 +89,7 @@ export const PartnerStatusCard: React.FC<PartnerStatusCardProps> = ({
                   ? DesignTokens.colors.accentEmerald
                   : isLowBattery
                   ? DesignTokens.colors.accentDanger
-                  : DesignTokens.colors.textLight
+                  : DesignTokens.colors.textPrimary
               }
             />
             <Text style={styles.batteryText}>{peerTelemetry.batteryPercent}%</Text>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     color: DesignTokens.colors.textPrimary,
   },
   liveBadge: {
-    backgroundColor: DesignTokens.colors.roseTint,
+    backgroundColor: DesignTokens.colors.dangerTint,
     paddingHorizontal: DesignTokens.spacing.md,
     paddingVertical: DesignTokens.spacing.xxs,
     borderRadius: DesignTokens.radii.md,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     borderColor: DesignTokens.colors.borderSubtle,
   },
   batteryPillWarning: {
-    backgroundColor: DesignTokens.colors.roseTintMedium,
+    backgroundColor: DesignTokens.colors.dangerTint,
     borderWidth: 1,
     borderColor: DesignTokens.colors.accentRose,
   },
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     ...DesignTokens.typography.meta,
-    color: DesignTokens.colors.textLight,
+    color: DesignTokens.colors.textPrimary,
   },
   etaText: {
     ...DesignTokens.typography.screenSubtitle,

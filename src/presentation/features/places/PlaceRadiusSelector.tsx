@@ -44,7 +44,7 @@ export const PlaceRadiusSelector = memo(function PlaceRadiusSelector({
 
 const styles = StyleSheet.create({
   inputLabel: {
-    color: DesignTokens.colors.textLabel,
+    color: DesignTokens.colors.textSecondary,
     ...DesignTokens.typography.sectionLabel,
     marginTop: DesignTokens.spacing.compact,
     marginBottom: DesignTokens.spacing.sm,

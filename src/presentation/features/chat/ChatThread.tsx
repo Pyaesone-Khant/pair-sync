@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.emeraldTint,
     borderWidth: 1,
-    borderColor: DesignTokens.colors.emeraldBorderStrong,
+    borderColor: DesignTokens.colors.emeraldBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },

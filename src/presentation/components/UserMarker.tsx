@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: DesignTokens.radii.full,
-    backgroundColor: DesignTokens.colors.cyanBorderSoft,
+    backgroundColor: DesignTokens.colors.cyanTint,
     position: 'absolute',
   },
   userDot: {

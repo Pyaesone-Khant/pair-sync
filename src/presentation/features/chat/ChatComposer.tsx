@@ -43,7 +43,7 @@ export function ChatComposer() {
         <Ionicons
           name="arrow-up"
           size={19}
-          color={canSend ? DesignTokens.colors.bgPrimary : DesignTokens.colors.textDim}
+          color={canSend ? DesignTokens.colors.bgPrimary : DesignTokens.colors.textMuted}
         />
       </TouchableOpacity>
     </View>

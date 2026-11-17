@@ -44,7 +44,7 @@ export default function PinpointScreen() {
         <Circle
           center={state.currentCoordinate}
           radius={state.radiusMeters}
-          fillColor={DesignTokens.colors.cyanTintStrong}
+          fillColor={DesignTokens.colors.cyanTint}
           strokeColor={DesignTokens.colors.accentCyan}
           strokeWidth={2}
         />

@@ -11,7 +11,7 @@ interface DeliveryTickSpec {
 }
 
 const DELIVERY_STATUS_TICKS: Record<MessageDeliveryStatus, DeliveryTickSpec> = {
-  pending: { icon: 'time-outline', size: 11, color: DesignTokens.colors.whiteSubtle },
+  pending: { icon: 'time-outline', size: 11, color: DesignTokens.colors.whiteMuted },
   sent: { icon: 'checkmark', size: 13, color: DesignTokens.colors.whiteMuted },
   delivered: { icon: 'checkmark-done', size: 14, color: DesignTokens.colors.whiteMuted },
   read: { icon: 'checkmark-done', size: 14, color: DesignTokens.colors.accentCyan },
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   myMessageBubble: {
     backgroundColor: DesignTokens.colors.accentBlue,
     borderWidth: 1,
-    borderColor: DesignTokens.colors.cyanBorderMedium,
+    borderColor: DesignTokens.colors.cyanBorder,
     borderBottomRightRadius: DesignTokens.radii.xxs,
   },
   partnerMessageBubble: {

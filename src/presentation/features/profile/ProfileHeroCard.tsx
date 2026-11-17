@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: DesignTokens.colors.googleTint,
+    backgroundColor: DesignTokens.colors.dangerTint,
     paddingVertical: DesignTokens.spacing.xxs,
     paddingHorizontal: DesignTokens.spacing.sm,
     borderRadius: DesignTokens.radii.xs,

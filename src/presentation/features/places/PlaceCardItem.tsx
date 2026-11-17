@@ -168,12 +168,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconCircleActive: {
-    backgroundColor: DesignTokens.colors.emeraldTintMedium,
+    backgroundColor: DesignTokens.colors.emeraldTint,
     borderWidth: 1.5,
     borderColor: DesignTokens.colors.accentEmerald,
   },
   iconCircleInactive: {
-    backgroundColor: DesignTokens.colors.cyanTintSubtle,
+    backgroundColor: DesignTokens.colors.cyanTint,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderSubtle,
   },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   presenceBadgeActive: {
-    backgroundColor: DesignTokens.colors.emeraldTintMedium,
+    backgroundColor: DesignTokens.colors.emeraldTint,
     borderColor: DesignTokens.colors.accentEmerald,
   },
   presenceBadgeInactive: {
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     borderColor: DesignTokens.colors.borderFocus,
   },
   deleteIconBtn: {
-    backgroundColor: DesignTokens.colors.roseTintSubtle,
-    borderColor: DesignTokens.colors.roseBorder,
+    backgroundColor: DesignTokens.colors.dangerTint,
+    borderColor: DesignTokens.colors.dangerBorder,
   },
 });

@@ -1,139 +1,52 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
-
-import { Platform } from 'react-native';
-
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
-
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
 
 /**
  * Global design tokens adhering to frontend-design and Vercel React Native design principles.
- * Centralizes palette, border radii, spacing steps, and typography variants so screens
- * and components stay visually consistent without raw literals.
+ * Centralizes a minimal, consistent palette, border radii, spacing steps, and typography variants
+ * so screens and components stay visually cohesive without token bloat.
  */
 export const DesignTokens = {
   colors: {
+    // Surfaces & Borders
     bgPrimary: '#0B0F17',
+    bgSurface: '#111827',
     bgCard: '#151B26',
     bgElevated: '#1E293B',
-    bgSurface: '#111827',
-    bgOverlaySolid: '#0F172A',
     borderSubtle: '#232B3A',
     borderFocus: '#334155',
-    accentCyan: '#38BDF8',
-    accentEmerald: '#10B981',
-    accentRose: '#F43F5E',
-    accentAmber: '#F59E0B',
-    accentBlue: '#0284C7',
-    accentDanger: '#EF4444',
-    accentCrimson: '#E11D48',
+    hairline: 'rgba(255, 255, 255, 0.06)',
+
+    // Text
     textPrimary: '#F8FAFC',
-    textLight: '#E2E8F0',
-    textLabel: '#CBD5E1',
     textSecondary: '#94A3B8',
     textMuted: '#64748B',
-    textDim: '#475569',
-    white: '#FFFFFF',
-    black: '#000000',
-    brandGoogle: '#EA4335',
-    cyanTint: 'rgba(56, 189, 248, 0.12)',
-    cyanTintSubtle: 'rgba(56, 189, 248, 0.08)',
-    cyanTintMedium: 'rgba(56, 189, 248, 0.15)',
-    cyanTintStrong: 'rgba(56, 189, 248, 0.22)',
-    cyanBorder: 'rgba(56, 189, 248, 0.3)',
-    cyanBorderSoft: 'rgba(56, 189, 248, 0.25)',
-    cyanBorderMedium: 'rgba(56, 189, 248, 0.35)',
-    cyanBorderStrong: 'rgba(56, 189, 248, 0.5)',
-    emeraldTint: 'rgba(16, 185, 129, 0.12)',
-    emeraldTintMedium: 'rgba(16, 185, 129, 0.15)',
-    emeraldBorder: 'rgba(16, 185, 129, 0.25)',
-    emeraldBorderStrong: 'rgba(16, 185, 129, 0.3)',
-    roseTintSubtle: 'rgba(244, 63, 94, 0.1)',
-    roseTint: 'rgba(244, 63, 94, 0.15)',
-    roseTintMedium: 'rgba(244, 63, 94, 0.25)',
-    roseBorder: 'rgba(244, 63, 94, 0.3)',
-    dangerTintSubtle: 'rgba(239, 68, 68, 0.08)',
-    dangerTintLight: 'rgba(239, 68, 68, 0.1)',
+
+    // Brand & Semantic Accents (+ Tint / Border pairs)
+    accentCyan: '#38BDF8',
+    accentBlue: '#0284C7',
+    cyanTint: 'rgba(56, 189, 248, 0.14)',
+    cyanBorder: 'rgba(56, 189, 248, 0.32)',
+
+    accentEmerald: '#10B981',
+    emeraldTint: 'rgba(16, 185, 129, 0.14)',
+    emeraldBorder: 'rgba(16, 185, 129, 0.30)',
+
+    accentDanger: '#EF4444',
+    accentRose: '#F43F5E',
     dangerTint: 'rgba(239, 68, 68, 0.12)',
-    dangerBorder: 'rgba(239, 68, 68, 0.25)',
-    dangerBorderStrong: 'rgba(239, 68, 68, 0.3)',
+    dangerBorder: 'rgba(239, 68, 68, 0.28)',
+
+    accentAmber: '#F59E0B',
     amberTint: 'rgba(245, 158, 11, 0.15)',
-    amberBorder: 'rgba(245, 158, 11, 0.35)',
-    googleTint: 'rgba(234, 67, 53, 0.1)',
-    overlayDark: 'rgba(11, 15, 23, 0.72)',
-    overlayDarkStrong: 'rgba(11, 15, 23, 0.85)',
-    overlayCardLight: 'rgba(21, 27, 38, 0.88)',
-    overlayCard: 'rgba(21, 27, 38, 0.92)',
-    overlayFloating: 'rgba(15, 23, 42, 0.92)',
-    overlayFloatingStrong: 'rgba(15, 23, 42, 0.94)',
-    overlayVideoPill: 'rgba(15, 23, 42, 0.85)',
-    overlayBorder: 'rgba(51, 65, 85, 0.6)',
-    scrimLight: 'rgba(0, 0, 0, 0.6)',
-    scrimDark: 'rgba(0, 0, 0, 0.65)',
-    scrimModal: 'rgba(0, 0, 0, 0.75)',
-    whiteMuted: 'rgba(255, 255, 255, 0.75)',
-    whiteSubtle: 'rgba(255, 255, 255, 0.65)',
-    whiteBorder: 'rgba(255, 255, 255, 0.1)',
-    hairline: 'rgba(255, 255, 255, 0.06)',
-    hairlineSubtle: 'rgba(255, 255, 255, 0.04)',
+    brandGoogle: '#EA4335',
+
+    // Neutrals & Overlays
+    white: '#FFFFFF',
+    whiteMuted: 'rgba(255, 255, 255, 0.72)',
+    black: '#000000',
+    overlayCard: 'rgba(21, 27, 38, 0.90)',
+    overlayDark: 'rgba(11, 15, 23, 0.80)',
+    scrim: 'rgba(0, 0, 0, 0.70)',
   },
   radii: {
     xxs: 4,

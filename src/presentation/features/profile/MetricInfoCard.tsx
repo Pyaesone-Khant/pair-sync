@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...DesignTokens.typography.captionBold,
-    color: DesignTokens.colors.textLabel,
+    color: DesignTokens.colors.textSecondary,
     letterSpacing: 0.1,
   },
   metricRow: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: DesignTokens.colors.hairlineSubtle,
+    backgroundColor: DesignTokens.colors.hairline,
     marginVertical: DesignTokens.spacing.compact,
   },
 });

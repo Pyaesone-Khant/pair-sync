@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: DesignTokens.spacing.xl,
     right: DesignTokens.spacing.xl,
-    backgroundColor: DesignTokens.colors.overlayFloatingStrong,
+    backgroundColor: DesignTokens.colors.overlayCard,
     borderRadius: DesignTokens.radii.modal,
     borderWidth: 1,
     borderColor: DesignTokens.colors.borderFocus,
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   guideDivider: {
     ...DesignTokens.typography.micro,
     fontWeight: DesignTokens.typography.weights.regular,
-    color: DesignTokens.colors.textDim,
+    color: DesignTokens.colors.textMuted,
   },
   primaryConfirmBtn: {
     flexDirection: 'row',

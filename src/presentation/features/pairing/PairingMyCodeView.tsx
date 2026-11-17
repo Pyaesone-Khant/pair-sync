@@ -252,8 +252,8 @@ const styles = StyleSheet.create({
     paddingVertical: DesignTokens.spacing.base,
     borderRadius: DesignTokens.radii.base,
     borderWidth: 1,
-    borderColor: DesignTokens.colors.dangerBorderStrong,
-    backgroundColor: DesignTokens.colors.dangerTintSubtle,
+    borderColor: DesignTokens.colors.dangerBorder,
+    backgroundColor: DesignTokens.colors.dangerTint,
     marginTop: DesignTokens.spacing.compact,
   },
   unpairBtnText: {

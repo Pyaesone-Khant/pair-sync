@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   peerCalloutDivider: {
     ...DesignTokens.typography.micro,
     fontWeight: DesignTokens.typography.weights.regular,
-    color: DesignTokens.colors.textDim,
+    color: DesignTokens.colors.textMuted,
   },
   peerAvatarCircle: {
     width: 28,

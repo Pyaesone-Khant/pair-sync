@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: DesignTokens.radii.modal,
     borderWidth: 1.5,
-    borderColor: DesignTokens.colors.cyanBorderMedium,
+    borderColor: DesignTokens.colors.cyanBorder,
   },
   brandTitle: {
     ...DesignTokens.typography.heroTitle,
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     ...DesignTokens.typography.badge,
     fontWeight: DesignTokens.typography.weights.regular,
     lineHeight: 16,
-    color: DesignTokens.colors.textDim,
+    color: DesignTokens.colors.textMuted,
     textAlign: 'center',
     paddingHorizontal: DesignTokens.spacing.md,
     marginTop: DesignTokens.spacing.xs,

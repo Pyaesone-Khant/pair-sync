@@ -92,7 +92,7 @@ export function PairingScannerView() {
               <Ionicons
                 name="scan-outline"
                 size={48}
-                color={DesignTokens.colors.cyanBorderStrong}
+                color={DesignTokens.colors.cyanBorder}
               />
             ) : null}
           </View>
@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     gap: DesignTokens.spacing.md,
     marginTop: DesignTokens.spacing.base,
     paddingVertical: DesignTokens.spacing.md,
-    backgroundColor: DesignTokens.colors.cyanTintSubtle,
+    backgroundColor: DesignTokens.colors.cyanTint,
     borderRadius: DesignTokens.radii.sm,
   },
   importingText: {
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     gap: DesignTokens.spacing.sm,
     paddingVertical: DesignTokens.spacing.compact,
     borderRadius: DesignTokens.radii.md,
-    backgroundColor: DesignTokens.colors.dangerTintLight,
+    backgroundColor: DesignTokens.colors.dangerTint,
     borderWidth: 1,
     borderColor: DesignTokens.colors.dangerBorder,
   },
