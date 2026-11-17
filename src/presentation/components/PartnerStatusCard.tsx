@@ -2,9 +2,9 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { DesignTokens } from '../../constants/theme';
-import { useLocationStore } from '../stores/location-store';
-import { calculateProximityRadar } from '../utils/radar';
+import { DesignTokens } from '@/constants/theme';
+import { useLocationStore } from '@/presentation/stores/location-store';
+import { calculateProximityRadar } from '@/presentation/utils/radar';
 
 export interface PartnerStatusCardProps {
   partnerName: string;

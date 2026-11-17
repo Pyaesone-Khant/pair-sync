@@ -27,17 +27,17 @@ import {
 import {
 	PairDeviceUseCase,
 	PairingPayload,
-} from "../application/use-cases/pair-device.usecase";
-import { getDatabaseClient } from "../infrastructure/database/database-client";
-import { getSignalingChannel } from "../infrastructure/network/supabase-signaling-channel";
+} from "@/application/use-cases/pair-device.usecase";
+import { getDatabaseClient } from "@/infrastructure/database/database-client";
+import { getSignalingChannel } from "@/infrastructure/network/supabase-signaling-channel";
 import {
 	getDeviceKeyManager,
 	getOrCreateLocalDeviceId,
-} from "../infrastructure/security/device-key-manager";
-import { QRCodeDisplay } from "../presentation/components/QRCodeDisplay";
-import { usePairStore } from "../presentation/stores/pair-store";
-import { computeSafetyNumber } from "../presentation/utils/safety-number";
-import { DesignTokens } from "../constants/theme";
+} from "@/infrastructure/security/device-key-manager";
+import { QRCodeDisplay } from "@/presentation/components/QRCodeDisplay";
+import { usePairStore } from "@/presentation/stores/pair-store";
+import { computeSafetyNumber } from "@/presentation/utils/safety-number";
+import { DesignTokens } from "@/constants/theme";
 
 export default function PairingScreen() {
 	const insets = useSafeAreaInsets();

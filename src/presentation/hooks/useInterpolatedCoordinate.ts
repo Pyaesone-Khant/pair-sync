@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { AnimatedRegion } from 'react-native-maps';
-import { GeographicCoordinate } from '../../domain/places/place';
+import { GeographicCoordinate } from '@/domain/places/place';
 
 /**
  * Custom React hook returning a react-native-maps AnimatedRegion.

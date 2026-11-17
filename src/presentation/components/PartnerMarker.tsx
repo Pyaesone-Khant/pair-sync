@@ -3,9 +3,9 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Marker, LatLng, MapMarkerProps, AnimatedRegion } from 'react-native-maps';
 import { Image } from 'expo-image';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { DesignTokens } from '../../constants/theme';
-import { GeographicCoordinate } from '../../domain/places/place';
-import { useInterpolatedCoordinate } from '../hooks/useInterpolatedCoordinate';
+import { DesignTokens } from '@/constants/theme';
+import { GeographicCoordinate } from '@/domain/places/place';
+import { useInterpolatedCoordinate } from '@/presentation/hooks/useInterpolatedCoordinate';
 
 export interface PartnerMarkerProps {
   coordinate: GeographicCoordinate;

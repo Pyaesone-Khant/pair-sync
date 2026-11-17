@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Marker } from 'react-native-maps';
-import { DesignTokens } from '../../constants/theme';
-import { GeographicCoordinate } from '../../domain/places/place';
+import { DesignTokens } from '@/constants/theme';
+import { GeographicCoordinate } from '@/domain/places/place';
 
 export interface UserMarkerProps {
   coordinate: GeographicCoordinate;

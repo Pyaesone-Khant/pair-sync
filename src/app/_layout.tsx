@@ -8,19 +8,19 @@ import * as Linking from 'expo-linking';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
-import PinpointScreen from './pinpoint';
-import { LoginScreen } from '../presentation/screens/LoginScreen';
-import { CallModal } from '../presentation/components/CallModal';
-import { useAuthStore } from '../presentation/stores/auth-store';
-import { useCallStore } from '../presentation/stores/call-store';
-import { usePairStore } from '../presentation/stores/pair-store';
-import { usePinpointStore } from '../presentation/stores/pinpoint-store';
-import { useChatStore } from '../presentation/stores/chat-store';
-import { getNotificationService } from '../infrastructure/notifications/expo-notification-service';
-import { getSoundService } from '../infrastructure/audio/sound-service';
-import { getSupabaseAuthService } from '../infrastructure/auth/supabase-auth-service';
-import { getSignalingChannel } from '../infrastructure/network/supabase-signaling-channel';
-import { DesignTokens } from '../constants/theme';
+import PinpointScreen from '@/app/pinpoint';
+import { LoginScreen } from '@/presentation/screens/LoginScreen';
+import { CallModal } from '@/presentation/components/CallModal';
+import { useAuthStore } from '@/presentation/stores/auth-store';
+import { useCallStore } from '@/presentation/stores/call-store';
+import { usePairStore } from '@/presentation/stores/pair-store';
+import { usePinpointStore } from '@/presentation/stores/pinpoint-store';
+import { useChatStore } from '@/presentation/stores/chat-store';
+import { getNotificationService } from '@/infrastructure/notifications/expo-notification-service';
+import { getSoundService } from '@/infrastructure/audio/sound-service';
+import { getSupabaseAuthService } from '@/infrastructure/auth/supabase-auth-service';
+import { getSignalingChannel } from '@/infrastructure/network/supabase-signaling-channel';
+import { DesignTokens } from '@/constants/theme';
 
 // Complete WebBrowser OAuth session if returning from Google / Supabase redirect
 WebBrowser.maybeCompleteAuthSession();

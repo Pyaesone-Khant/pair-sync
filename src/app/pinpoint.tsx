@@ -11,9 +11,9 @@ import MapView, { Marker, Circle } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { usePinpointStore } from '../presentation/stores/pinpoint-store';
-import { useLocationStore } from '../presentation/stores/location-store';
-import { DesignTokens } from '../constants/theme';
+import { usePinpointStore } from '@/presentation/stores/pinpoint-store';
+import { useLocationStore } from '@/presentation/stores/location-store';
+import { DesignTokens } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 

@@ -17,16 +17,16 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Circle } from 'react-native-maps';
-import { getDatabaseClient } from '../infrastructure/database/database-client';
-import { Place } from '../domain/places/place';
-import { useLocationStore } from '../presentation/stores/location-store';
-import { usePinpointStore } from '../presentation/stores/pinpoint-store';
+import { getDatabaseClient } from '@/infrastructure/database/database-client';
+import { Place } from '@/domain/places/place';
+import { useLocationStore } from '@/presentation/stores/location-store';
+import { usePinpointStore } from '@/presentation/stores/pinpoint-store';
 import {
   PLACE_ICONS,
   PLACE_ICON_CATEGORIES,
   PlaceCategory,
-} from '../constants/place-icons';
-import { DesignTokens } from '../constants/theme';
+} from '@/constants/place-icons';
+import { DesignTokens } from '@/constants/theme';
 
 export interface SafePlace {
   id: string;

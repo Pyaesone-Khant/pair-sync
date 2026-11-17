@@ -12,11 +12,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
-import { useAuthStore } from '../presentation/stores/auth-store';
-import { usePairStore } from '../presentation/stores/pair-store';
-import { getSupabaseAuthService } from '../infrastructure/auth/supabase-auth-service';
-import { getOrCreateLocalDeviceId } from '../infrastructure/security/device-key-manager';
-import { DesignTokens } from '../constants/theme';
+import { useAuthStore } from '@/presentation/stores/auth-store';
+import { usePairStore } from '@/presentation/stores/pair-store';
+import { getSupabaseAuthService } from '@/infrastructure/auth/supabase-auth-service';
+import { getOrCreateLocalDeviceId } from '@/infrastructure/security/device-key-manager';
+import { DesignTokens } from '@/constants/theme';
 
 /**
  * Dedicated Profile & Identity Screen.

@@ -8,9 +8,9 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../stores/auth-store';
-import { getSupabaseAuthService } from '../../infrastructure/auth/supabase-auth-service';
-import { DesignTokens } from '../../constants/theme';
+import { useAuthStore } from '@/presentation/stores/auth-store';
+import { getSupabaseAuthService } from '@/infrastructure/auth/supabase-auth-service';
+import { DesignTokens } from '@/constants/theme';
 
 /**
  * Account Status & Google Sign-In Card.

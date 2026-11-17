@@ -7,8 +7,8 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BoundaryEvent } from '../../domain/places/boundary-event';
-import { DesignTokens } from '../../constants/theme';
+import { BoundaryEvent } from '@/domain/places/boundary-event';
+import { DesignTokens } from '@/constants/theme';
 
 export interface BoundaryEventBannerProps {
   event: BoundaryEvent | null;

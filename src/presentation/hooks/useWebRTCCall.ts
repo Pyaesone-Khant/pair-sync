@@ -7,8 +7,8 @@ import {
   mediaDevices,
   MediaStream,
 } from 'react-native-webrtc';
-import { getSignalingChannel } from '../../infrastructure/network/supabase-signaling-channel';
-import { CallStatus } from '../stores/call-store';
+import { getSignalingChannel } from '@/infrastructure/network/supabase-signaling-channel';
+import { CallStatus } from '@/presentation/stores/call-store';
 
 const RTC_CONFIGURATION = {
   iceServers: [

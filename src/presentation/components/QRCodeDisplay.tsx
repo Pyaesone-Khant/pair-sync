@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { DesignTokens } from '../../constants/theme';
-import { generateQrSpans } from '../utils/qr-matrix';
+import { DesignTokens } from '@/constants/theme';
+import { generateQrSpans } from '@/presentation/utils/qr-matrix';
 
 export interface QRCodeDisplayProps {
   value: string;

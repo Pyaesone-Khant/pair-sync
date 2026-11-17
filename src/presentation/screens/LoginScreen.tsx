@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuthStore } from '../stores/auth-store';
-import { getSupabaseAuthService } from '../../infrastructure/auth/supabase-auth-service';
-import { DesignTokens } from '../../constants/theme';
+import { useAuthStore } from '@/presentation/stores/auth-store';
+import { getSupabaseAuthService } from '@/infrastructure/auth/supabase-auth-service';
+import { DesignTokens } from '@/constants/theme';
 
 /**
  * High-aesthetic Google Sign-In & Onboarding Screen.
@@ -47,7 +47,7 @@ export const LoginScreen: React.FC = () => {
         <View style={styles.heroSection}>
           <View style={styles.iconContainer}>
             <Image
-              source={require('../../../assets/images/icon.png')}
+              source={require('@/assets/images/icon.png')}
               style={styles.brandLogo}
               resizeMode="cover"
             />

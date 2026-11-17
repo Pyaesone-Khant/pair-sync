@@ -18,20 +18,20 @@ import {
 	SafeAreaView,
 	useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { SendMessageUseCase } from "../application/use-cases/send-message.usecase";
-import { CiphertextEnvelope } from "../domain/messaging/ciphertext-envelope";
-import { getDatabaseClient } from "../infrastructure/database/database-client";
-import { getSignalingChannel } from "../infrastructure/network/supabase-signaling-channel";
-import { useCallStore } from "../presentation/stores/call-store";
+import { SendMessageUseCase } from "@/application/use-cases/send-message.usecase";
+import { CiphertextEnvelope } from "@/domain/messaging/ciphertext-envelope";
+import { getDatabaseClient } from "@/infrastructure/database/database-client";
+import { getSignalingChannel } from "@/infrastructure/network/supabase-signaling-channel";
+import { useCallStore } from "@/presentation/stores/call-store";
 import {
 	ChatMessageItem,
 	format12HourTime,
 	useChatStore,
-} from "../presentation/stores/chat-store";
-import { useLocationStore } from "../presentation/stores/location-store";
-import { usePairStore } from "../presentation/stores/pair-store";
-import { useAuthStore } from "../presentation/stores/auth-store";
-import { DesignTokens } from "../constants/theme";
+} from "@/presentation/stores/chat-store";
+import { useLocationStore } from "@/presentation/stores/location-store";
+import { usePairStore } from "@/presentation/stores/pair-store";
+import { useAuthStore } from "@/presentation/stores/auth-store";
+import { DesignTokens } from "@/constants/theme";
 
 /**
  * End-to-End Encrypted 1-to-1 Direct Messaging Screen.

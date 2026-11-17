@@ -12,11 +12,11 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { RTCView } from 'react-native-webrtc';
 import { Image } from 'expo-image';
-import { useCallStore } from '../stores/call-store';
-import { usePairStore } from '../stores/pair-store';
-import { useWebRTCCall } from '../hooks/useWebRTCCall';
-import { getSoundService } from '../../infrastructure/audio/sound-service';
-import { DesignTokens } from '../../constants/theme';
+import { useCallStore } from '@/presentation/stores/call-store';
+import { usePairStore } from '@/presentation/stores/pair-store';
+import { useWebRTCCall } from '@/presentation/hooks/useWebRTCCall';
+import { getSoundService } from '@/infrastructure/audio/sound-service';
+import { DesignTokens } from '@/constants/theme';
 
 export interface CallModalProps {
   onHangupSignal?: (callId: string) => void;
