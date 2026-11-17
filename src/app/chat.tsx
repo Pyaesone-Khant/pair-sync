@@ -252,7 +252,7 @@ export default function ChatScreen() {
 		Platform.OS === "ios"
 			? isKeyboardVisible
 				? 10
-				: Math.max(insets.bottom + 52, 88)
+				: Math.max(insets.bottom + 12, 88)
 			: isKeyboardVisible
 				? keyboardHeight + 8
 				: 10;
@@ -443,7 +443,7 @@ export default function ChatScreen() {
 					data={messages}
 					keyExtractor={(item) => item.id}
 					keyboardShouldPersistTaps="handled"
-					keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+					keyboardDismissMode={"interactive"}
 					contentContainerStyle={[
 						styles.messageList,
 						{ paddingBottom: 16 },
@@ -884,7 +884,7 @@ const styles = StyleSheet.create({
 		paddingTop: 10,
 		paddingBottom: 10,
 		maxHeight: 100,
-		minHeight: 40,
+		minHeight: 44,
 		borderWidth: 1,
 		borderColor: "#1E293B",
 	},
