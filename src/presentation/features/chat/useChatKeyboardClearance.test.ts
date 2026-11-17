@@ -43,7 +43,16 @@ describe('computeComposerBottomPadding', () => {
         keyboardHeight: 0,
         bottomInset: 0,
       })
-    ).toBe(10);
+    ).toBe(92);
+
+    expect(
+      computeComposerBottomPadding({
+        platform: 'android',
+        isKeyboardVisible: false,
+        keyboardHeight: 0,
+        bottomInset: 24,
+      })
+    ).toBe(108);
 
     expect(
       computeComposerBottomPadding({

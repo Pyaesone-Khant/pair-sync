@@ -29,10 +29,7 @@ export function PairingMyCodeView() {
       contentContainerStyle={[
         styles.scrollContent,
         {
-          paddingBottom: Math.max(
-            meta.bottomInset + DesignTokens.spacing.xl,
-            DesignTokens.spacing.xxxl
-          ),
+          paddingBottom: Math.max(meta.bottomInset + 96, 112),
         },
       ]}
       showsVerticalScrollIndicator={false}

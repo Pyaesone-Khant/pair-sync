@@ -24,7 +24,7 @@ export function computeComposerBottomPadding({
   if (platform === 'ios') {
     return isKeyboardVisible ? 10 : Math.max(bottomInset + 12, 88);
   }
-  return isKeyboardVisible ? keyboardHeight + 8 : 10;
+  return isKeyboardVisible ? keyboardHeight + 8 : Math.max(bottomInset + 84, 92);
 }
 
 /**

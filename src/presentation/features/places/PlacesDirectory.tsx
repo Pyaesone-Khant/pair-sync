@@ -60,7 +60,6 @@ export function PlacesDirectory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingBottom: 70,
   },
   header: {
     paddingHorizontal: DesignTokens.spacing.xxl,
@@ -95,6 +94,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: DesignTokens.spacing.xl,
+    paddingBottom: 112,
     gap: DesignTokens.spacing.lg,
   },
 });

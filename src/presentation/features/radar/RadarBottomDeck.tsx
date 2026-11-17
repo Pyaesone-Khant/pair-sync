@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { DesignTokens } from '@/constants/theme';
 import { PartnerStatusCard } from '@/presentation/components/PartnerStatusCard';
 import { useRadarView } from '@/presentation/features/radar/RadarContext';
@@ -32,7 +32,7 @@ export function RadarBottomDeck() {
 const styles = StyleSheet.create({
   bottomOverlay: {
     position: 'absolute',
-    bottom: Platform.OS === 'ios' ? 96 : DesignTokens.spacing.xl,
+    bottom: 96,
     left: DesignTokens.spacing.xl,
     right: DesignTokens.spacing.xl,
     gap: DesignTokens.spacing.md,
