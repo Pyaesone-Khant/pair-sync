@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
+import { ScreenHeader } from '@/presentation/components/ui/ScreenHeader';
 import { usePairingCeremony } from '@/presentation/features/pairing/PairingContext';
 
 /**
@@ -11,58 +12,34 @@ export function PairingHeader() {
   const { state } = usePairingCeremony();
 
   return (
-    <View style={styles.header}>
-      <View style={styles.headerTitleRow}>
-        <View style={styles.titleContainer}>
-          <Text style={styles.title}>Pairing Ceremony</Text>
-        </View>
-
-        <View
+    <ScreenHeader title="Pairing Ceremony">
+      <View
+        style={[
+          styles.bondBadge,
+          state.isPaired ? styles.bondBadgeActive : styles.bondBadgeInactive,
+        ]}>
+        <Ionicons
+          name={state.isPaired ? 'checkmark-circle' : 'radio-outline'}
+          size={11}
+          color={
+            state.isPaired
+              ? DesignTokens.colors.accentEmerald
+              : DesignTokens.colors.accentCyan
+          }
+        />
+        <Text
           style={[
-            styles.bondBadge,
-            state.isPaired ? styles.bondBadgeActive : styles.bondBadgeInactive,
+            styles.bondBadgeText,
+            state.isPaired ? styles.bondBadgeTextActive : styles.bondBadgeTextInactive,
           ]}>
-          <Ionicons
-            name={state.isPaired ? 'checkmark-circle' : 'radio-outline'}
-            size={11}
-            color={
-              state.isPaired
-                ? DesignTokens.colors.accentEmerald
-                : DesignTokens.colors.accentCyan
-            }
-          />
-          <Text
-            style={[
-              styles.bondBadgeText,
-              state.isPaired ? styles.bondBadgeTextActive : styles.bondBadgeTextInactive,
-            ]}>
-            {state.isPaired ? 'Bond Active' : 'Awaiting Pair'}
-          </Text>
-        </View>
+          {state.isPaired ? 'Bond Active' : 'Awaiting Pair'}
+        </Text>
       </View>
-    </View>
+    </ScreenHeader>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: DesignTokens.spacing.xxl,
-    paddingTop: DesignTokens.spacing.xl,
-    paddingBottom: DesignTokens.spacing.base,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  titleContainer: {
-    flex: 1,
-    marginRight: DesignTokens.spacing.base,
-  },
-  title: {
-    color: DesignTokens.colors.textPrimary,
-    ...DesignTokens.typography.screenTitle,
-  },
   bondBadge: {
     flexDirection: 'row',
     alignItems: 'center',

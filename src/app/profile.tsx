@@ -31,7 +31,7 @@ export default function ProfileScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <StatusBar barStyle="light-content" />
       <View style={styles.container}>
-        <ScreenHeader title="Profile" style={styles.headerBorder}>
+        <ScreenHeader title="Profile">
           <View style={styles.verifiedChip}>
             <Ionicons
               name="checkmark-circle"
@@ -123,11 +123,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     position: 'relative',
-  },
-  headerBorder: {
-    paddingBottom: DesignTokens.spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.colors.bgElevated,
   },
   verifiedChip: {
     flexDirection: 'row',

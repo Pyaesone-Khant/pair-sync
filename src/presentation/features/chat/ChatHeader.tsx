@@ -3,13 +3,14 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
+import { ScreenHeader } from '@/presentation/components/ui/ScreenHeader';
 import { useChatView } from '@/presentation/features/chat/ChatContext';
 
 const CALL_BUTTON_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 
 /**
- * Paired Chat navigation header displaying partner identity, live E2EE status,
- * and quick voice/video WebRTC call triggers.
+ * Paired Chat navigation header displaying the canonical "Chat" ScreenHeader
+ * followed by a compact partner identity and quick voice/video WebRTC call bar.
  */
 export const ChatHeader = memo(function ChatHeader() {
   const { state, actions } = useChatView();
@@ -41,8 +42,15 @@ export const ChatHeader = memo(function ChatHeader() {
   ];
 
   return (
-    <View style={styles.header}>
-      <View style={styles.headerTitleRow}>
+    <>
+      <ScreenHeader title="Chat">
+        <View style={styles.encryptionPill}>
+          <Ionicons name="lock-closed" size={11} color={DesignTokens.colors.accentEmerald} />
+          <Text style={styles.encryptionBadgeText}>E2EE Secured</Text>
+        </View>
+      </ScreenHeader>
+
+      <View style={styles.partnerBar}>
         <View style={styles.partnerHeaderInfo}>
           <View style={styles.partnerAvatarContainer}>
             <View style={styles.partnerAvatarCircle}>
@@ -60,13 +68,9 @@ export const ChatHeader = memo(function ChatHeader() {
             <View style={styles.onlineDot} />
           </View>
           <View style={styles.titleContainer}>
-            <Text style={styles.title} numberOfLines={1}>
+            <Text style={styles.partnerName} numberOfLines={1}>
               {state.partnerDisplayName}
             </Text>
-            <View style={styles.encryptionBadgeRow}>
-              <Ionicons name="lock-closed" size={11} color={DesignTokens.colors.accentEmerald} />
-              <Text style={styles.encryptionBadgeText}>E2EE Secured</Text>
-            </View>
           </View>
         </View>
 
@@ -83,23 +87,36 @@ export const ChatHeader = memo(function ChatHeader() {
           ))}
         </View>
       </View>
-    </View>
+    </>
   );
 });
 
 const styles = StyleSheet.create({
-  header: {
-    paddingHorizontal: DesignTokens.spacing.xxl,
-    paddingTop: DesignTokens.spacing.lg,
-    paddingBottom: DesignTokens.spacing.base,
-    borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.colors.bgElevated,
-    backgroundColor: DesignTokens.colors.bgPrimary,
+  encryptionPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: DesignTokens.spacing.xs,
+    backgroundColor: DesignTokens.colors.emeraldTint,
+    paddingVertical: DesignTokens.spacing.xs,
+    paddingHorizontal: DesignTokens.spacing.md,
+    borderRadius: DesignTokens.radii.full,
+    borderWidth: 1,
+    borderColor: DesignTokens.colors.emeraldBorder,
   },
-  headerTitleRow: {
+  encryptionBadgeText: {
+    ...DesignTokens.typography.badge,
+    color: DesignTokens.colors.accentEmerald,
+    letterSpacing: 0.2,
+  },
+  partnerBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: DesignTokens.spacing.xxl,
+    paddingVertical: DesignTokens.spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: DesignTokens.colors.bgElevated,
+    backgroundColor: DesignTokens.colors.bgSurface,
   },
   partnerHeaderInfo: {
     flexDirection: 'row',
@@ -108,13 +125,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   partnerAvatarContainer: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     position: 'relative',
   },
   partnerAvatarCircle: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.bgElevated,
     borderWidth: 1.5,
@@ -128,40 +145,29 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   partnerAvatarText: {
-    ...DesignTokens.typography.bodyBold,
+    ...DesignTokens.typography.label,
     fontWeight: DesignTokens.typography.weights.bold,
     color: DesignTokens.colors.textPrimary,
   },
   onlineDot: {
-    width: 11,
-    height: 11,
+    width: 10,
+    height: 10,
     borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.accentEmerald,
     position: 'absolute',
     bottom: -1,
     right: -1,
     borderWidth: 2,
-    borderColor: DesignTokens.colors.bgPrimary,
+    borderColor: DesignTokens.colors.bgSurface,
     zIndex: 2,
   },
   titleContainer: {
     flex: 1,
   },
-  title: {
-    ...DesignTokens.typography.sectionHeading,
+  partnerName: {
+    ...DesignTokens.typography.bodyLg,
     color: DesignTokens.colors.textPrimary,
-    letterSpacing: -0.4,
-  },
-  encryptionBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: DesignTokens.spacing.xs,
-    marginTop: DesignTokens.spacing.xxs,
-  },
-  encryptionBadgeText: {
-    ...DesignTokens.typography.badge,
-    color: DesignTokens.colors.accentEmerald,
-    letterSpacing: 0.2,
+    letterSpacing: -0.2,
   },
   headerActionGroup: {
     flexDirection: 'row',
@@ -169,8 +175,8 @@ const styles = StyleSheet.create({
     gap: DesignTokens.spacing.md,
   },
   headerActionBtn: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: DesignTokens.radii.full,
     backgroundColor: DesignTokens.colors.bgCard,
     borderWidth: 1,

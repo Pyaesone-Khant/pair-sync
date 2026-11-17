@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: DesignTokens.colors.bgCard,
     marginHorizontal: DesignTokens.spacing.xl,
-    marginTop: DesignTokens.spacing.sm,
+    marginTop: DesignTokens.spacing.lg,
     marginBottom: DesignTokens.spacing.lg,
     borderRadius: DesignTokens.radii.base,
     padding: DesignTokens.spacing.xs,

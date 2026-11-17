@@ -38,7 +38,10 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: DesignTokens.spacing.xxl,
     paddingTop: DesignTokens.spacing.xl,
-    paddingBottom: DesignTokens.spacing.base,
+    paddingBottom: DesignTokens.spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: DesignTokens.colors.bgElevated,
+    backgroundColor: DesignTokens.colors.bgPrimary,
   },
   headerTitleRow: {
     flexDirection: 'row',

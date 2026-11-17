@@ -79,7 +79,8 @@ describe('ChatView compound components', () => {
   it('renders UnpairedChatView CTA and routes to pairing on press', () => {
     const view = renderComponent(<ChatView.UnpairedState />);
 
-    expect(view.textContent()).toContain('Encrypted Chat');
+    expect(view.textContent()).toContain('Chat');
+    expect(view.textContent()).not.toContain('Encrypted Chat');
     expect(view.textContent()).toContain('No Paired Partner');
 
     const cta = view.findByTestId('chat-unpaired-pair-cta');
@@ -118,6 +119,7 @@ describe('ChatView compound components', () => {
       </>
     );
 
+    expect(emptyView.textContent()).toContain('Chat');
     expect(emptyView.textContent()).toContain('Mina');
     expect(emptyView.textContent()).toContain('E2EE Secured');
     expect(emptyView.textContent()).toContain('Zero-Knowledge Direct Link');

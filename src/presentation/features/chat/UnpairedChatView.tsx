@@ -1,9 +1,10 @@
 import React from 'react';
-import { StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
 import { EmptyStateCard } from '@/presentation/components/ui/EmptyStateCard';
+import { ScreenHeader } from '@/presentation/components/ui/ScreenHeader';
 import { useChatView } from '@/presentation/features/chat/ChatContext';
 
 /**
@@ -15,9 +16,7 @@ export function UnpairedChatView() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.header}>
-        <Text style={styles.title}>Encrypted Chat</Text>
-      </View>
+      <ScreenHeader title="Chat" />
       <EmptyStateCard
         iconName="chatbubbles-outline"
         title="No Paired Partner"
@@ -40,19 +39,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: DesignTokens.colors.bgPrimary,
-  },
-  header: {
-    paddingHorizontal: DesignTokens.spacing.xxl,
-    paddingTop: DesignTokens.spacing.lg,
-    paddingBottom: DesignTokens.spacing.base,
-    borderBottomWidth: 1,
-    borderBottomColor: DesignTokens.colors.bgElevated,
-    backgroundColor: DesignTokens.colors.bgPrimary,
-  },
-  title: {
-    ...DesignTokens.typography.sectionHeading,
-    color: DesignTokens.colors.textPrimary,
-    letterSpacing: -0.4,
   },
   pairNowBtn: {
     flexDirection: 'row',

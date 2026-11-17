@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
+import { ScreenHeader } from '@/presentation/components/ui/ScreenHeader';
 import { EmptyPlacesView } from '@/presentation/features/places/EmptyPlacesView';
 import { PlaceCardItem } from '@/presentation/features/places/PlaceCardItem';
 import { SafePlace } from '@/presentation/features/places/place-view-model';
@@ -29,21 +30,15 @@ export function PlacesDirectory() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerTitleRow}>
-          <View style={styles.titleContainer}>
-            <Text style={styles.title}>Safe Places</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.addBtn}
-            onPress={actions.openCreateModal}
-            activeOpacity={0.8}
-            accessibilityLabel="Add Safe Place">
-            <Ionicons name="pin" size={20} color={DesignTokens.colors.bgPrimary} />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <ScreenHeader title="Safe Places">
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={actions.openCreateModal}
+          activeOpacity={0.8}
+          accessibilityLabel="Add Safe Place">
+          <Ionicons name="pin" size={20} color={DesignTokens.colors.bgPrimary} />
+        </TouchableOpacity>
+      </ScreenHeader>
 
       <FlatList
         data={state.displayPlaces}
@@ -60,24 +55,6 @@ export function PlacesDirectory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  header: {
-    paddingHorizontal: DesignTokens.spacing.xxl,
-    paddingTop: DesignTokens.spacing.xl,
-    paddingBottom: DesignTokens.spacing.base,
-  },
-  headerTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  titleContainer: {
-    flex: 1,
-    marginRight: DesignTokens.spacing.base,
-  },
-  title: {
-    color: DesignTokens.colors.textPrimary,
-    ...DesignTokens.typography.screenTitle,
   },
   addBtn: {
     backgroundColor: DesignTokens.colors.accentCyan,
