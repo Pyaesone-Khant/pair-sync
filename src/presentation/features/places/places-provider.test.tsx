@@ -13,6 +13,12 @@ const mockRefs = vi.hoisted(() => ({
   openPinpoint: vi.fn(),
 }));
 
+vi.mock('react-native-maps', () => ({
+  default: () => null,
+  Circle: () => null,
+  Marker: () => null,
+}));
+
 vi.mock('@/infrastructure/database/database-client', () => ({
   getDatabaseClient: () => ({
     getRepositories: () => ({

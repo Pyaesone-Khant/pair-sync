@@ -1,0 +1,127 @@
+import React from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderComponent } from '@/test-utils/react-test-helpers';
+import { PLACE_ICONS } from '@/constants/place-icons';
+import type { PlacesContextValue } from '@/presentation/features/places/PlacesContext';
+
+const mockRefs = vi.hoisted(() => ({
+  openCreateModal: vi.fn(),
+  openEditModal: vi.fn(),
+  closeModal: vi.fn(),
+  setNameInput: vi.fn(),
+  selectIcon: vi.fn(),
+  setSelectedCategoryFilter: vi.fn(),
+  setRadiusInput: vi.fn(),
+  useCurrentLocation: vi.fn(),
+  openPinpointMap: vi.fn(),
+  savePlace: vi.fn(),
+  deletePlace: vi.fn(),
+  placesView: null as PlacesContextValue | null,
+}));
+
+vi.mock('react-native-maps', () => {
+  const React = require('react');
+  const MapView = ({ children, ...props }: { children?: React.ReactNode }) =>
+    React.createElement('MapView', props, children);
+  const Circle = (props: Record<string, unknown>) => React.createElement('MapCircle', props);
+  const Marker = (props: Record<string, unknown>) => React.createElement('MapMarker', props);
+  return { default: MapView, Circle, Marker };
+});
+
+vi.mock('@/presentation/features/places/PlacesContext', () => ({
+  usePlacesView: () => mockRefs.placesView,
+  PlacesViewProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+import { PlacesView } from '@/presentation/features/places';
+
+function buildPlacesState(
+  overrides?: Partial<PlacesContextValue['state']>
+): PlacesContextValue {
+  return {
+    state: {
+      displayPlaces: [],
+      modalVisible: false,
+      editorMode: 'create',
+      editingPlaceId: null,
+      nameInput: '',
+      categoryInput: 'home',
+      selectedIcon: 'home',
+      selectedCategoryFilter: 'All',
+      radiusInput: 100,
+      targetCoord: { latitude: 16.8052, longitude: 96.1561 },
+      filteredIcons: PLACE_ICONS.slice(0, 4),
+      currentIconMetadata: { name: 'home', label: 'Home', category: 'Living' },
+      ...overrides,
+    },
+    actions: {
+      openCreateModal: mockRefs.openCreateModal,
+      openEditModal: mockRefs.openEditModal,
+      closeModal: mockRefs.closeModal,
+      setNameInput: mockRefs.setNameInput,
+      selectIcon: mockRefs.selectIcon,
+      setSelectedCategoryFilter: mockRefs.setSelectedCategoryFilter,
+      setRadiusInput: mockRefs.setRadiusInput,
+      useCurrentLocation: mockRefs.useCurrentLocation,
+      openPinpointMap: mockRefs.openPinpointMap,
+      savePlace: mockRefs.savePlace,
+      deletePlace: mockRefs.deletePlace,
+    },
+  };
+}
+
+describe('PlaceEditorModal & PlacesDirectory', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockRefs.placesView = buildPlacesState();
+  });
+
+  it('renders PlacesDirectory empty state and opens create modal from header CTA', () => {
+    const view = renderComponent(<PlacesView.Directory />);
+    expect(view.textContent()).toContain('Safe Places');
+    expect(view.textContent()).toContain('No Safe Places Configured');
+
+    view.press(view.findByLabel('Add Safe Place'));
+    expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('renders Create and Edit modal variants and dispatches map/GPS/save controls', () => {
+    mockRefs.placesView = buildPlacesState({
+      modalVisible: true,
+      editorMode: 'create',
+      radiusInput: 150,
+    });
+
+    const createView = renderComponent(<PlacesView.EditorModal />);
+    expect(createView.textContent()).toContain('New Safe Place');
+    expect(createView.textContent()).toContain('150m Perimeter');
+
+    createView.press(createView.findByLabel('Tap to expand fullscreen map'));
+    expect(mockRefs.openPinpointMap).toHaveBeenCalledTimes(1);
+
+    createView.press(createView.findByLabel('Use Current Location'));
+    expect(mockRefs.useCurrentLocation).toHaveBeenCalledTimes(1);
+
+    createView.press(createView.findByLabel('Open Full Screen Precision Map'));
+    expect(mockRefs.openPinpointMap).toHaveBeenCalledTimes(2);
+
+    createView.press(createView.findByTestId('place-editor-save-btn'));
+    expect(mockRefs.savePlace).toHaveBeenCalledTimes(1);
+
+    createView.press(createView.findByTestId('place-editor-cancel-btn'));
+    expect(mockRefs.closeModal).toHaveBeenCalledTimes(1);
+    createView.unmount();
+
+    mockRefs.placesView = buildPlacesState({
+      modalVisible: true,
+      editorMode: 'edit',
+      editingPlaceId: 'p-1',
+      nameInput: 'Studio',
+    });
+
+    const editView = renderComponent(<PlacesView.EditorModal />);
+    expect(editView.textContent()).toContain('Edit Safe Place');
+    editView.unmount();
+  });
+});
