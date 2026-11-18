@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
@@ -11,7 +11,7 @@ import { usePlacesView } from '@/presentation/features/places/PlacesContext';
 const keyExtractor = (item: SafePlace): string => item.id;
 
 /**
- * Displays the Safe Places header, sticky dashed ListHeaderComponent creation card
+ * Displays the Safe Places header, a persistently docked dashed creation card
  * when places exist, scrollable geofence directory, and empty-state onboarding view.
  */
 export function PlacesDirectory() {
@@ -29,32 +29,28 @@ export function PlacesDirectory() {
     [actions.openEditModal, actions.deletePlace]
   );
 
-  const listHeader = useMemo(() => {
-    if (!hasPlaces) return undefined;
-    return (
-      <View style={styles.stickyHeaderBackdrop}>
-        <TouchableOpacity
-          testID="places-header-add-cta"
-          style={styles.addDashedCard}
-          onPress={actions.openCreateModal}
-          activeOpacity={0.85}
-          accessibilityLabel="Add Safe Place">
-          <Ionicons name="pin" size={18} color={DesignTokens.colors.accentCyan} />
-          <Text style={styles.addDashedCardText}>Add Safe Place</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }, [hasPlaces, actions.openCreateModal]);
-
   return (
     <View style={styles.container}>
       <ScreenHeader title="Safe Places" />
 
+      {hasPlaces ? (
+        <View style={styles.dockedCtaContainer}>
+          <TouchableOpacity
+            testID="places-header-add-cta"
+            style={styles.addDashedCard}
+            onPress={actions.openCreateModal}
+            activeOpacity={0.85}
+            accessibilityLabel="Add Safe Place">
+            <Ionicons name="pin" size={18} color={DesignTokens.colors.accentCyan} />
+            <Text style={styles.addDashedCardText}>Add Safe Place</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       <FlatList
         data={state.displayPlaces}
         keyExtractor={keyExtractor}
-        ListHeaderComponent={listHeader}
-        stickyHeaderIndices={hasPlaces ? [0] : undefined}
+        removeClippedSubviews={false}
         contentContainerStyle={[
           styles.listContent,
           !hasPlaces && styles.listContentEmpty,
@@ -73,16 +69,18 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: DesignTokens.spacing.xl,
+    paddingTop: DesignTokens.spacing.xs,
     paddingBottom: 112,
     gap: DesignTokens.spacing.lg,
   },
   listContentEmpty: {
     paddingTop: DesignTokens.spacing.xl,
   },
-  stickyHeaderBackdrop: {
+  dockedCtaContainer: {
     backgroundColor: DesignTokens.colors.bgPrimary,
+    paddingHorizontal: DesignTokens.spacing.xl,
     paddingTop: DesignTokens.spacing.lg,
-    paddingBottom: DesignTokens.spacing.xs,
+    paddingBottom: DesignTokens.spacing.md,
   },
   addDashedCard: {
     flexDirection: 'row',

@@ -76,7 +76,7 @@ describe('PlaceEditorModal & PlacesDirectory', () => {
     mockRefs.placesView = buildPlacesState();
   });
 
-  it('hides sticky ListHeaderComponent CTA on empty state and shows it with sticky index when places exist', () => {
+  it('renders PlacesDirectory CTA docked outside FlatList only when places exist (no stickyHeaderIndices)', () => {
     const emptyView = renderComponent(<PlacesView.Directory />);
     expect(emptyView.textContent()).toContain('Safe Places');
     expect(emptyView.textContent()).toContain('No Safe Places Configured');
@@ -87,8 +87,9 @@ describe('PlaceEditorModal & PlacesDirectory', () => {
 
     emptyView.press(emptyView.findByTestId('places-empty-add-cta'));
     expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
-    emptyView.unmount();
 
+    // Transitioning from empty -> populated on the same mounted FlatList instance must keep
+    // both the docked CTA and added place visible without dynamic stickyHeaderIndices.
     mockRefs.openCreateModal.mockClear();
     mockRefs.placesView = buildPlacesState({
       displayPlaces: [
@@ -106,17 +107,19 @@ describe('PlaceEditorModal & PlacesDirectory', () => {
       ],
     });
 
-    const populatedView = renderComponent(<PlacesView.Directory />);
-    const populatedListNode = populatedView.findAllByTag('rn-flat-list')[0];
-    expect(populatedListNode?.attributes['data-sticky-indices']).toBe('0');
+    emptyView.rerender(<PlacesView.Directory />);
+    const populatedListNode = emptyView.findAllByTag('rn-flat-list')[0];
+    expect(populatedListNode?.attributes['data-sticky-indices']).toBeUndefined();
 
-    const headerCta = populatedView.findByTestId('places-header-add-cta');
+    const headerCta = emptyView.findByTestId('places-header-add-cta');
     expect(headerCta !== null).toBe(true);
-    expect(populatedView.findByLabel('Add Safe Place')).toBe(headerCta);
+    expect(emptyView.findByLabel('Add Safe Place')).toBe(headerCta);
+    expect(populatedListNode?.textContent).toContain('Home Base');
+    expect(populatedListNode?.textContent).not.toContain('Add Safe Place');
 
-    populatedView.press(headerCta);
+    emptyView.press(headerCta);
     expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
-    populatedView.unmount();
+    emptyView.unmount();
   });
 
   it('renders Create and Edit modal variants and dispatches map/GPS/save controls', () => {
