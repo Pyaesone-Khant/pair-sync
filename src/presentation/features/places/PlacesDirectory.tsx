@@ -12,11 +12,10 @@ const keyExtractor = (item: SafePlace): string => item.id;
 
 /**
  * Displays the Safe Places header, scrollable geofence card directory with live peer
- * presence badges, empty-state onboarding trigger, and conditional bottom-right FAB.
+ * presence badges, and empty-state onboarding trigger.
  */
 export function PlacesDirectory() {
   const { state, actions } = usePlacesView();
-  const hasPlaces = state.displayPlaces.length > 0;
 
   const renderPlaceCard = useCallback(
     ({ item }: { item: SafePlace }) => (
@@ -31,30 +30,24 @@ export function PlacesDirectory() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Safe Places" />
+      <ScreenHeader title="Safe Places">
+        <TouchableOpacity
+          style={styles.addBtn}
+          onPress={actions.openCreateModal}
+          activeOpacity={0.8}
+          accessibilityLabel="Add Safe Place">
+          <Ionicons name="pin" size={20} color={DesignTokens.colors.bgPrimary} />
+        </TouchableOpacity>
+      </ScreenHeader>
 
       <FlatList
         data={state.displayPlaces}
         keyExtractor={keyExtractor}
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: hasPlaces ? 168 : 112 },
-        ]}
+        contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         renderItem={renderPlaceCard}
         ListEmptyComponent={<EmptyPlacesView onAddPlace={actions.openCreateModal} />}
       />
-
-      {hasPlaces ? (
-        <TouchableOpacity
-          testID="places-fab-add"
-          style={styles.fabAddBtn}
-          onPress={actions.openCreateModal}
-          activeOpacity={0.85}
-          accessibilityLabel="Add Safe Place">
-          <Ionicons name="add" size={26} color={DesignTokens.colors.bgPrimary} />
-        </TouchableOpacity>
-      ) : null}
     </View>
   );
 }
@@ -62,28 +55,23 @@ export function PlacesDirectory() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    position: 'relative',
+  },
+  addBtn: {
+    backgroundColor: DesignTokens.colors.accentCyan,
+    width: 40,
+    height: 40,
+    borderRadius: DesignTokens.radii.base,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+    shadowColor: DesignTokens.colors.accentCyan,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
   },
   listContent: {
     padding: DesignTokens.spacing.xl,
+    paddingBottom: 112,
     gap: DesignTokens.spacing.lg,
-  },
-  fabAddBtn: {
-    position: 'absolute',
-    bottom: 96,
-    right: DesignTokens.spacing.xl,
-    width: 52,
-    height: 52,
-    borderRadius: DesignTokens.radii.full,
-    backgroundColor: DesignTokens.colors.accentCyan,
-    borderWidth: 2,
-    borderColor: DesignTokens.colors.bgPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: DesignTokens.colors.black,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
   },
 });
