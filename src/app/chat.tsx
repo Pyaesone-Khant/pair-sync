@@ -16,7 +16,7 @@ function ChatScreenContent() {
       <StatusBar barStyle="light-content" />
       <KeyboardAvoidingView
         style={styles.container}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={0}>
         <ChatView.Header />
         <ChatView.Thread />
