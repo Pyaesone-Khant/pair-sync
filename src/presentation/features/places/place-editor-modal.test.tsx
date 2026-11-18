@@ -76,14 +76,41 @@ describe('PlaceEditorModal & PlacesDirectory', () => {
     mockRefs.placesView = buildPlacesState();
   });
 
-  it('renders PlacesDirectory empty state and opens create modal from header CTA', () => {
-    const view = renderComponent(<PlacesView.Directory />);
-    expect(view.textContent()).toContain('Safe Places');
-    expect(view.textContent()).toContain('No Safe Places Configured');
+  it('hides bottom-right FAB on empty state and shows it once places exist', () => {
+    const emptyView = renderComponent(<PlacesView.Directory />);
+    expect(emptyView.textContent()).toContain('Safe Places');
+    expect(emptyView.textContent()).toContain('No Safe Places Configured');
+    expect(emptyView.findByTestId('places-fab-add')).toBeNull();
 
-    view.press(view.findByLabel('Add Safe Place'));
+    emptyView.press(emptyView.findByTestId('places-empty-add-cta'));
     expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
-    view.unmount();
+    emptyView.unmount();
+
+    mockRefs.openCreateModal.mockClear();
+    mockRefs.placesView = buildPlacesState({
+      displayPlaces: [
+        {
+          id: 'p-1',
+          name: 'Home Base',
+          category: 'home',
+          icon: 'home',
+          radiusMeters: 150,
+          latitude: 16.8052,
+          longitude: 96.1561,
+          partnerPresent: false,
+          lastEvent: 'Geofence active',
+        },
+      ],
+    });
+
+    const populatedView = renderComponent(<PlacesView.Directory />);
+    const fab = populatedView.findByTestId('places-fab-add');
+    expect(fab !== null).toBe(true);
+    expect(populatedView.findByLabel('Add Safe Place')).toBe(fab);
+
+    populatedView.press(fab);
+    expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
+    populatedView.unmount();
   });
 
   it('renders Create and Edit modal variants and dispatches map/GPS/save controls', () => {
