@@ -2,6 +2,9 @@ import React, { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderComponent } from '@/test-utils/react-test-helpers';
 import { Pair, PairStatus } from '@/domain/pairing/pair';
+import { Place } from '@/domain/places/place';
+import { LOCATION_SHARE_PREFIX } from '@/domain/messaging/location-share';
+import { ReceiveMessageUseCase } from '@/application/use-cases/receive-message.usecase';
 import { usePairStore } from '@/presentation/stores/pair-store';
 import { useChatStore } from '@/presentation/stores/chat-store';
 import { useLocationStore } from '@/presentation/stores/location-store';
@@ -14,6 +17,16 @@ const mockRefs = vi.hoisted(() => ({
   sendEnvelope: vi.fn().mockResolvedValue(undefined),
   getRecentEnvelopes: vi.fn().mockResolvedValue([]),
   getActivePair: vi.fn().mockResolvedValue(null),
+  getAllPlaces: vi.fn().mockResolvedValue([] as Place[]),
+  getCurrentPosition: vi.fn().mockResolvedValue({
+    coordinate: { latitude: 16.8052, longitude: 96.1561 },
+    accuracyMeters: 10,
+  }),
+  reverseGeocode: vi.fn().mockResolvedValue({
+    title: 'Pyay Road',
+    subtitle: 'Kamayut, Yangon',
+  }),
+  openInExternalMaps: vi.fn().mockResolvedValue(undefined),
   initChat: vi.fn().mockResolvedValue(undefined),
   setChatFocused: vi.fn().mockResolvedValue(undefined),
   addOutgoingMessage: vi.fn(),
@@ -38,12 +51,24 @@ vi.mock('@/infrastructure/database/database-client', () => ({
   getDatabaseClient: () => ({
     getRepositories: () => ({
       pairRepo: { getActivePair: mockRefs.getActivePair },
+      placeRepo: { getAllPlaces: mockRefs.getAllPlaces },
       messageRepo: {
         saveEnvelope: mockRefs.saveEnvelope,
         getRecentEnvelopes: mockRefs.getRecentEnvelopes,
       },
     }),
   }),
+}));
+
+vi.mock('@/infrastructure/location/expo-location-gateway', () => ({
+  ExpoLocationSnapshotGateway: class MockGateway {
+    public getCurrentPosition = mockRefs.getCurrentPosition;
+    public reverseGeocode = mockRefs.reverseGeocode;
+  },
+}));
+
+vi.mock('@/presentation/features/chat/location-navigation', () => ({
+  openInExternalMaps: mockRefs.openInExternalMaps,
 }));
 
 vi.mock('@/infrastructure/network/supabase-signaling-channel', () => ({
@@ -65,6 +90,16 @@ describe('ChatContext / ChatViewProvider', () => {
     mockRefs.sendEnvelope.mockResolvedValue(undefined);
     mockRefs.getRecentEnvelopes.mockResolvedValue([]);
     mockRefs.getActivePair.mockResolvedValue(null);
+    mockRefs.getAllPlaces.mockResolvedValue([]);
+    mockRefs.getCurrentPosition.mockResolvedValue({
+      coordinate: { latitude: 16.8052, longitude: 96.1561 },
+      accuracyMeters: 10,
+    });
+    mockRefs.reverseGeocode.mockResolvedValue({
+      title: 'Pyay Road',
+      subtitle: 'Kamayut, Yangon',
+    });
+    mockRefs.openInExternalMaps.mockResolvedValue(undefined);
     mockRefs.initChat.mockResolvedValue(undefined);
     mockRefs.setChatFocused.mockResolvedValue(undefined);
     act(() => {
@@ -186,12 +221,73 @@ describe('ChatContext / ChatViewProvider', () => {
     );
 
     await act(async () => {
-      await capturedView.current?.actions.shareLocationPing();
+      await capturedView.current?.actions.openLocationShareSheet();
     });
 
+    expect(capturedView.current?.state.locationShareSheetVisible).toBe(true);
+    expect(capturedView.current?.state.locationDraft).toMatchObject({
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Pyay Road',
+      subtitle: 'Kamayut, Yangon · ±10m',
+    });
+
+    await act(async () => {
+      await capturedView.current?.actions.confirmLocationShare('Waiting outside');
+    });
+
+    expect(capturedView.current?.state.locationShareSheetVisible).toBe(false);
     expect(mockRefs.addOutgoingMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ text: '📍 Live Location: 16.8052°, 96.1561°' })
+      expect.objectContaining({
+        text: '📍 Pyay Road — Waiting outside',
+        location: expect.objectContaining({
+          latitude: 16.8052,
+          longitude: 96.1561,
+          title: 'Pyay Road',
+          note: 'Waiting outside',
+        }),
+      })
     );
+    expect(mockRefs.saveEnvelope).toHaveBeenCalledTimes(2);
+    const savedEnvelope = mockRefs.saveEnvelope.mock.calls[1][0];
+    const decryptedLocationPlaintext = await ReceiveMessageUseCase.decryptEnvelope(savedEnvelope);
+    expect(decryptedLocationPlaintext.startsWith(LOCATION_SHARE_PREFIX)).toBe(true);
+    expect(decryptedLocationPlaintext).toContain('"title":"Pyay Road"');
+    expect(decryptedLocationPlaintext).toContain('"note":"Waiting outside"');
+
+    const cardTarget = {
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Home',
+      note: 'At the gate',
+      capturedAt: 1700000000000,
+    };
+
+    act(() => {
+      capturedView.current?.actions.openLocationCardActions(cardTarget);
+    });
+    expect(capturedView.current?.state.selectedLocationCard).toEqual(cardTarget);
+
+    act(() => {
+      capturedView.current?.actions.viewLocationOnRadar();
+    });
+    expect(useLocationStore.getState().focusedLocation).toEqual({
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Home',
+      note: 'At the gate',
+    });
+    expect(mockRefs.push).toHaveBeenCalledWith('/');
+    expect(capturedView.current?.state.selectedLocationCard).toBeNull();
+
+    act(() => {
+      capturedView.current?.actions.openLocationCardActions(cardTarget);
+    });
+    await act(async () => {
+      await capturedView.current?.actions.openLocationInExternalMaps();
+    });
+    expect(mockRefs.openInExternalMaps).toHaveBeenCalledWith(cardTarget);
+    expect(capturedView.current?.state.selectedLocationCard).toBeNull();
 
     capturedView.current?.actions.initiateVoiceCall();
     capturedView.current?.actions.initiateVideoCall();

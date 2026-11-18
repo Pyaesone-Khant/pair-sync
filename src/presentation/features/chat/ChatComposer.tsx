@@ -16,7 +16,7 @@ export function ChatComposer() {
     <View style={[styles.composerContainer, { paddingBottom: state.composerBottomPadding }]}>
       <TouchableOpacity
         style={styles.pingLocationBtn}
-        onPress={actions.shareLocationPing}
+        onPress={actions.openLocationShareSheet}
         activeOpacity={0.75}
         accessibilityLabel="Share live location ping">
         <Ionicons name="location-outline" size={20} color={DesignTokens.colors.accentCyan} />

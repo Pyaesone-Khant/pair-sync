@@ -21,6 +21,8 @@ function ChatScreenContent() {
         <ChatView.Header />
         <ChatView.Thread />
         <ChatView.Composer />
+        <ChatView.ShareLocationSheet />
+        <ChatView.LocationActionsModal />
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

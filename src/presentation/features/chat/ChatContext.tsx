@@ -11,8 +11,11 @@ import type { FlatList } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Pair } from '@/domain/pairing/pair';
+import type { LocationSharePayload } from '@/domain/messaging/location-share';
+import { resolveCurrentLocationShare } from '@/application/services/location-share-resolver';
 import { SendMessageUseCase } from '@/application/use-cases/send-message.usecase';
 import { getDatabaseClient } from '@/infrastructure/database/database-client';
+import { ExpoLocationSnapshotGateway } from '@/infrastructure/location/expo-location-gateway';
 import { getSignalingChannel } from '@/infrastructure/network/supabase-signaling-channel';
 import { useInitiateCall } from '@/presentation/hooks/useInitiateCall';
 import { ChatMessageItem, useChatStore } from '@/presentation/stores/chat-store';
@@ -20,9 +23,10 @@ import { useLocationStore } from '@/presentation/stores/location-store';
 import { usePairStore } from '@/presentation/stores/pair-store';
 import {
   dispatchChatMessage,
-  dispatchLocationPing,
+  dispatchLocationShare,
   MessageSendExecutor,
 } from '@/presentation/features/chat/chat-sender';
+import { openInExternalMaps } from '@/presentation/features/chat/location-navigation';
 import { useChatKeyboardClearance } from '@/presentation/features/chat/useChatKeyboardClearance';
 
 /**
@@ -37,13 +41,26 @@ export interface ChatViewState {
   partnerAvatarUrl: string | null | undefined;
   partnerInitials: string;
   composerBottomPadding: number;
+  locationShareSheetVisible: boolean;
+  locationDraft: LocationSharePayload | null;
+  locationDraftLoading: boolean;
+  locationDraftError: string | null;
+  locationSending: boolean;
+  selectedLocationCard: LocationSharePayload | null;
 }
 
 /**
- * Stable actions exposed to Chat header, thread, and empty state components.
+ * Stable actions exposed to Chat header, thread, location card modals, and empty state components.
  */
 export interface ChatViewActions {
-  shareLocationPing: () => Promise<void>;
+  openLocationShareSheet: () => Promise<void>;
+  closeLocationShareSheet: () => void;
+  refreshLocationDraft: () => Promise<void>;
+  confirmLocationShare: (note?: string) => Promise<void>;
+  openLocationCardActions: (location: LocationSharePayload) => void;
+  closeLocationCardActions: () => void;
+  viewLocationOnRadar: () => void;
+  openLocationInExternalMaps: () => Promise<void>;
   initiateVoiceCall: () => void;
   initiateVideoCall: () => void;
   openPairing: () => void;
@@ -144,6 +161,16 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
   const sendUseCaseRef = useRef<MessageSendExecutor | null>(null);
 
   const [signalingChannel] = useState(() => getSignalingChannel());
+  const [locationGateway] = useState(() => new ExpoLocationSnapshotGateway());
+
+  const [locationShareSheetVisible, setLocationShareSheetVisible] = useState(false);
+  const [locationDraft, setLocationDraft] = useState<LocationSharePayload | null>(null);
+  const [locationDraftLoading, setLocationDraftLoading] = useState(false);
+  const [locationDraftError, setLocationDraftError] = useState<string | null>(null);
+  const [locationSending, setLocationSending] = useState(false);
+  const [selectedLocationCard, setSelectedLocationCard] =
+    useState<LocationSharePayload | null>(null);
+  const draftRequestIdRef = useRef(0);
 
   const activePair = usePairStore((state) => state.activePair);
   const loadPair = usePairStore((state) => state.loadPair);
@@ -191,28 +218,109 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [messages.length]);
 
-  const shareLocationPing = useCallback(async (): Promise<void> => {
-    const pair = usePairStore.getState().activePair;
-    if (!pair) return;
+  const refreshLocationDraft = useCallback(async (): Promise<void> => {
+    const requestId = ++draftRequestIdRef.current;
+    setLocationDraftLoading(true);
+    setLocationDraftError(null);
 
     try {
-      const coordinate = useLocationStore.getState().myTelemetry.coordinate;
-      const { messageRepo } = getDatabaseClient().getRepositories();
-      const chatState = useChatStore.getState();
-
-      await dispatchLocationPing({
-        coordinate,
-        activePair: pair,
-        nextSequenceNumber: chatState.messages.length + 1,
-        sendUseCase: sendUseCaseRef.current,
-        messageRepo,
-        signalingPort: signalingChannel,
-        addOutgoingMessage: chatState.addOutgoingMessage,
+      const cachedCoordinate = useLocationStore.getState().myTelemetry.coordinate;
+      const { placeRepo } = getDatabaseClient().getRepositories();
+      const resolved = await resolveCurrentLocationShare({
+        cachedCoordinate,
+        placeRepository: placeRepo,
+        gateway: locationGateway,
       });
+
+      if (draftRequestIdRef.current !== requestId) return;
+
+      if (!resolved) {
+        setLocationDraft(null);
+        setLocationDraftError('Unable to read current GPS location. Please try again.');
+        return;
+      }
+
+      setLocationDraft(resolved);
     } catch (err) {
-      console.warn('[ChatScreen] Failed to broadcast location ping:', err);
+      if (draftRequestIdRef.current !== requestId) return;
+      console.warn('[ChatScreen] Failed to resolve current GPS location:', err);
+      setLocationDraftError('Failed to resolve current GPS location.');
+    } finally {
+      if (draftRequestIdRef.current === requestId) {
+        setLocationDraftLoading(false);
+      }
     }
-  }, [signalingChannel]);
+  }, [locationGateway]);
+
+  const openLocationShareSheet = useCallback(async (): Promise<void> => {
+    setLocationDraft(null);
+    setLocationDraftError(null);
+    setLocationShareSheetVisible(true);
+    await refreshLocationDraft();
+  }, [refreshLocationDraft]);
+
+  const closeLocationShareSheet = useCallback(() => {
+    draftRequestIdRef.current += 1;
+    setLocationShareSheetVisible(false);
+    setLocationDraftLoading(false);
+  }, []);
+
+  const confirmLocationShare = useCallback(
+    async (note?: string): Promise<void> => {
+      const pair = usePairStore.getState().activePair;
+      if (!pair || !locationDraft || locationSending) return;
+
+      setLocationSending(true);
+      try {
+        const { messageRepo } = getDatabaseClient().getRepositories();
+        const chatState = useChatStore.getState();
+
+        await dispatchLocationShare({
+          location: locationDraft,
+          note,
+          activePair: pair,
+          nextSequenceNumber: chatState.messages.length + 1,
+          sendUseCase: sendUseCaseRef.current,
+          messageRepo,
+          signalingPort: signalingChannel,
+          addOutgoingMessage: chatState.addOutgoingMessage,
+        });
+        setLocationShareSheetVisible(false);
+      } catch (err) {
+        console.warn('[ChatScreen] Failed to send location card:', err);
+      } finally {
+        setLocationSending(false);
+      }
+    },
+    [locationDraft, locationSending, signalingChannel]
+  );
+
+  const openLocationCardActions = useCallback((location: LocationSharePayload) => {
+    setSelectedLocationCard(location);
+  }, []);
+
+  const closeLocationCardActions = useCallback(() => {
+    setSelectedLocationCard(null);
+  }, []);
+
+  const viewLocationOnRadar = useCallback(() => {
+    if (!selectedLocationCard) return;
+    useLocationStore.getState().setFocusedLocation({
+      latitude: selectedLocationCard.latitude,
+      longitude: selectedLocationCard.longitude,
+      title: selectedLocationCard.title,
+      note: selectedLocationCard.note,
+    });
+    setSelectedLocationCard(null);
+    router.push('/');
+  }, [selectedLocationCard, router]);
+
+  const openLocationInExternalMaps = useCallback(async (): Promise<void> => {
+    const target = selectedLocationCard;
+    if (!target) return;
+    setSelectedLocationCard(null);
+    await openInExternalMaps(target);
+  }, [selectedLocationCard]);
 
   const initiateVoiceCallAction = useCallback(() => {
     initiateAudioCall();
@@ -239,9 +347,22 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
         partnerAvatarUrl: activePair?.peerAvatarUrl,
         partnerInitials: activePair ? activePair.getPeerInitials() : 'P',
         composerBottomPadding,
+        locationShareSheetVisible,
+        locationDraft,
+        locationDraftLoading,
+        locationDraftError,
+        locationSending,
+        selectedLocationCard,
       },
       actions: {
-        shareLocationPing,
+        openLocationShareSheet,
+        closeLocationShareSheet,
+        refreshLocationDraft,
+        confirmLocationShare,
+        openLocationCardActions,
+        closeLocationCardActions,
+        viewLocationOnRadar,
+        openLocationInExternalMaps,
         initiateVoiceCall: initiateVoiceCallAction,
         initiateVideoCall: initiateVideoCallAction,
         openPairing,
@@ -257,7 +378,20 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
       isPaired,
       messages,
       composerBottomPadding,
-      shareLocationPing,
+      locationShareSheetVisible,
+      locationDraft,
+      locationDraftLoading,
+      locationDraftError,
+      locationSending,
+      selectedLocationCard,
+      openLocationShareSheet,
+      closeLocationShareSheet,
+      refreshLocationDraft,
+      confirmLocationShare,
+      openLocationCardActions,
+      closeLocationCardActions,
+      viewLocationOnRadar,
+      openLocationInExternalMaps,
       initiateVoiceCallAction,
       initiateVideoCallAction,
       openPairing,

@@ -35,11 +35,13 @@ const keyExtractor = (item: ChatMessageItem): string => item.id;
  * empty E2EE security placeholder.
  */
 export const ChatThread = memo(function ChatThread() {
-  const { state, meta } = useChatView();
+  const { state, actions, meta } = useChatView();
 
   const renderMessage = useCallback(
-    ({ item }: { item: ChatMessageItem }) => <MessageBubbleItem item={item} />,
-    []
+    ({ item }: { item: ChatMessageItem }) => (
+      <MessageBubbleItem item={item} onLocationPress={actions.openLocationCardActions} />
+    ),
+    [actions.openLocationCardActions]
   );
 
   return (

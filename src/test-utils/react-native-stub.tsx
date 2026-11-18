@@ -19,6 +19,7 @@ function createHostStub(tagName: string) {
     if (testID !== undefined) domProps['data-testid'] = testID;
     if (accessibilityLabel !== undefined) domProps['aria-label'] = accessibilityLabel;
     if (typeof onPress === 'function') domProps.onClick = onPress;
+    if (typeof rest.onChangeText === 'function') domProps.onChange = rest.onChangeText;
     if (typeof rest.disabled === 'boolean') domProps['data-disabled'] = String(rest.disabled);
     if (typeof rest.color === 'string') domProps['data-color'] = rest.color;
     if (typeof rest.size === 'string' || typeof rest.size === 'number') {
@@ -112,4 +113,9 @@ export const Keyboard = {
 
 export const Share = {
   share: async () => ({ action: 'sharedAction' }),
+};
+
+export const Linking = {
+  canOpenURL: async () => true,
+  openURL: async () => undefined,
 };
