@@ -374,7 +374,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                 disabled={status === 'ended' || isVideoMuted}
                 accessibilityLabel="Flip Camera">
                 <Ionicons name="camera-reverse-outline" size={22} color={DesignTokens.colors.textPrimary} />
-                <Text style={styles.controlBtnLabel}>Flip</Text>
               </TouchableOpacity>
 
               {/* Video On / Off Toggle */}
@@ -392,9 +391,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                   size={22}
                   color={isVideoMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.accentCyan}
                 />
-                <Text style={styles.controlBtnLabel}>
-                  {isVideoMuted ? 'Video Off' : 'Video On'}
-                </Text>
               </TouchableOpacity>
 
               {/* End Call Button */}
@@ -427,9 +423,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                   size={22}
                   color={isAudioMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.textPrimary}
                 />
-                <Text style={styles.controlBtnLabel}>
-                  {isAudioMuted ? 'Muted' : 'Mic'}
-                </Text>
               </TouchableOpacity>
 
               {/* Speaker Toggle */}
@@ -447,7 +440,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                   size={22}
                   color={isSpeakerOn ? DesignTokens.colors.accentCyan : DesignTokens.colors.textPrimary}
                 />
-                <Text style={styles.controlBtnLabel}>Speaker</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -468,9 +460,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                   size={24}
                   color={isAudioMuted ? DesignTokens.colors.accentDanger : DesignTokens.colors.textPrimary}
                 />
-                <Text style={styles.controlBtnLabel}>
-                  {isAudioMuted ? 'Muted' : 'Mute'}
-                </Text>
               </TouchableOpacity>
 
               {/* End Call Button */}
@@ -503,7 +492,6 @@ export const CallModal: React.FC<CallModalProps> = ({
                   size={24}
                   color={isSpeakerOn ? DesignTokens.colors.accentCyan : DesignTokens.colors.textPrimary}
                 />
-                <Text style={styles.controlBtnLabel}>Speaker</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -859,11 +847,5 @@ const styles = StyleSheet.create({
   controlRoundBtnActive: {
     backgroundColor: DesignTokens.colors.bgElevated,
     borderColor: DesignTokens.colors.accentCyan,
-  },
-  controlBtnLabel: {
-    ...DesignTokens.typography.micro,
-    fontWeight: DesignTokens.typography.weights.medium,
-    color: DesignTokens.colors.textSecondary,
-    marginTop: 3,
   },
 });
