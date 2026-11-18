@@ -49,18 +49,32 @@ export const StatusBar = () => null;
 export const FlatList = <T,>({
   data,
   renderItem,
+  ListHeaderComponent,
   ListEmptyComponent,
+  stickyHeaderIndices,
 }: {
   data?: T[];
   renderItem: (info: { item: T; index: number }) => React.ReactNode;
+  ListHeaderComponent?: React.ReactNode | React.ComponentType;
   ListEmptyComponent?: React.ReactNode;
+  stickyHeaderIndices?: number[];
 }) => {
+  const headerNode =
+    typeof ListHeaderComponent === 'function'
+      ? React.createElement(ListHeaderComponent)
+      : (ListHeaderComponent ?? null);
+
+  const listProps = stickyHeaderIndices
+    ? { 'data-sticky-indices': stickyHeaderIndices.join(',') }
+    : null;
+
   if (!data || data.length === 0) {
-    return React.createElement('rn-flat-list', null, ListEmptyComponent ?? null);
+    return React.createElement('rn-flat-list', listProps, headerNode, ListEmptyComponent ?? null);
   }
   return React.createElement(
     'rn-flat-list',
-    null,
+    listProps,
+    headerNode,
     data.map((item, index) => renderItem({ item, index }))
   );
 };

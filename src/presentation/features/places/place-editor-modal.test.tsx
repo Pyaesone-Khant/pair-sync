@@ -76,14 +76,47 @@ describe('PlaceEditorModal & PlacesDirectory', () => {
     mockRefs.placesView = buildPlacesState();
   });
 
-  it('renders PlacesDirectory empty state and opens create modal from header CTA', () => {
-    const view = renderComponent(<PlacesView.Directory />);
-    expect(view.textContent()).toContain('Safe Places');
-    expect(view.textContent()).toContain('No Safe Places Configured');
+  it('hides sticky ListHeaderComponent CTA on empty state and shows it with sticky index when places exist', () => {
+    const emptyView = renderComponent(<PlacesView.Directory />);
+    expect(emptyView.textContent()).toContain('Safe Places');
+    expect(emptyView.textContent()).toContain('No Safe Places Configured');
+    expect(emptyView.findByTestId('places-header-add-cta')).toBeNull();
 
-    view.press(view.findByLabel('Add Safe Place'));
+    const emptyListNode = emptyView.findAllByTag('rn-flat-list')[0];
+    expect(emptyListNode?.attributes['data-sticky-indices']).toBeUndefined();
+
+    emptyView.press(emptyView.findByTestId('places-empty-add-cta'));
     expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
-    view.unmount();
+    emptyView.unmount();
+
+    mockRefs.openCreateModal.mockClear();
+    mockRefs.placesView = buildPlacesState({
+      displayPlaces: [
+        {
+          id: 'p-1',
+          name: 'Home Base',
+          category: 'home',
+          icon: 'home',
+          radiusMeters: 150,
+          latitude: 16.8052,
+          longitude: 96.1561,
+          partnerPresent: false,
+          lastEvent: 'Geofence active',
+        },
+      ],
+    });
+
+    const populatedView = renderComponent(<PlacesView.Directory />);
+    const populatedListNode = populatedView.findAllByTag('rn-flat-list')[0];
+    expect(populatedListNode?.attributes['data-sticky-indices']).toBe('0');
+
+    const headerCta = populatedView.findByTestId('places-header-add-cta');
+    expect(headerCta !== null).toBe(true);
+    expect(populatedView.findByLabel('Add Safe Place')).toBe(headerCta);
+
+    populatedView.press(headerCta);
+    expect(mockRefs.openCreateModal).toHaveBeenCalledTimes(1);
+    populatedView.unmount();
   });
 
   it('renders Create and Edit modal variants and dispatches map/GPS/save controls', () => {
