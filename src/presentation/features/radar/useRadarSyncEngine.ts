@@ -14,6 +14,7 @@ import { HardwareLocationEngine } from '@/infrastructure/location/hardware-locat
 import { getSignalingChannel } from '@/infrastructure/network/supabase-signaling-channel';
 import {
   DeviceTelemetry,
+  FocusedLocationTarget,
   MotionActivityType,
   useLocationStore,
 } from '@/presentation/stores/location-store';
@@ -46,6 +47,7 @@ export interface RadarSyncState {
   partnerAvatarUrl?: string | null;
   partnerInitials: string;
   hasPartnerCoordinate: boolean;
+  focusedLocation: FocusedLocationTarget | null;
 }
 
 /**
@@ -56,6 +58,7 @@ export interface RadarSyncActions {
   centerOnPartner: () => void;
   centerOnMe: () => void;
   dismissBoundaryEvent: () => void;
+  clearFocusedLocation: () => void;
 }
 
 /**
@@ -126,9 +129,11 @@ export function useRadarSyncEngine(): RadarSyncEngineResult {
 
   const myTelemetry = useLocationStore((state) => state.myTelemetry);
   const peerTelemetry = useLocationStore((state) => state.peerTelemetry);
+  const focusedLocation = useLocationStore((state) => state.focusedLocation);
   const updateMyTelemetry = useLocationStore((state) => state.updateMyTelemetry);
   const updatePeerTelemetry = useLocationStore((state) => state.updatePeerTelemetry);
   const setPeerViewingMe = useLocationStore((state) => state.setPeerViewingMe);
+  const setFocusedLocation = useLocationStore((state) => state.setFocusedLocation);
 
   // Sync active pair & saved Safe Places in parallel whenever the Radar tab focuses.
   useFocusEffect(
@@ -240,9 +245,29 @@ export function useRadarSyncEngine(): RadarSyncEngineResult {
     setPeerViewingMe,
   ]);
 
+  // Focus map when user opens a shared chat location card on Radar.
+  useEffect(() => {
+    if (!focusedLocation || !mapRef.current) return;
+    hasInitiallyCentered.current = true;
+    mapRef.current.animateToRegion(
+      {
+        latitude: focusedLocation.latitude,
+        longitude: focusedLocation.longitude,
+        latitudeDelta: 0.008,
+        longitudeDelta: 0.008,
+      },
+      700
+    );
+  }, [focusedLocation]);
+
   // Center map once when initial local GPS fix arrives.
   useEffect(() => {
-    if (myTelemetry.coordinate && mapRef.current && !hasInitiallyCentered.current) {
+    if (
+      myTelemetry.coordinate &&
+      mapRef.current &&
+      !hasInitiallyCentered.current &&
+      !focusedLocation
+    ) {
       hasInitiallyCentered.current = true;
       mapRef.current.animateToRegion(
         {
@@ -254,7 +279,7 @@ export function useRadarSyncEngine(): RadarSyncEngineResult {
         1000
       );
     }
-  }, [myTelemetry.coordinate]);
+  }, [myTelemetry.coordinate, focusedLocation]);
 
   // Read telemetry lazily inside camera callbacks so action references remain stable across GPS ticks.
   const centerOnMe = useCallback(() => {
@@ -305,6 +330,10 @@ export function useRadarSyncEngine(): RadarSyncEngineResult {
     setLatestBoundaryEvent(null);
   }, []);
 
+  const clearFocusedLocation = useCallback(() => {
+    setFocusedLocation(null);
+  }, [setFocusedLocation]);
+
   return {
     state: {
       activePair,
@@ -313,17 +342,19 @@ export function useRadarSyncEngine(): RadarSyncEngineResult {
       latestBoundaryEvent,
       myTelemetry,
       peerTelemetry,
-      initialCenter: myTelemetry.coordinate ?? DEFAULT_RADAR_CENTER,
+      initialCenter: focusedLocation ?? myTelemetry.coordinate ?? DEFAULT_RADAR_CENTER,
       partnerDisplayName: activePair?.peerName || 'Partner',
       partnerAvatarUrl: activePair?.peerAvatarUrl,
       partnerInitials: activePair ? activePair.getPeerInitials() : 'P',
       hasPartnerCoordinate: Boolean(activePair && peerTelemetry.coordinate),
+      focusedLocation,
     },
     actions: {
       fitBothInView,
       centerOnPartner,
       centerOnMe,
       dismissBoundaryEvent,
+      clearFocusedLocation,
     },
     meta: {
       mapRef,

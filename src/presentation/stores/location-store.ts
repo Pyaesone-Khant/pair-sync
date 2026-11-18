@@ -11,16 +11,25 @@ export interface DeviceTelemetry {
   timestamp: number | null;
 }
 
+export interface FocusedLocationTarget {
+  latitude: number;
+  longitude: number;
+  title: string;
+  note?: string;
+}
+
 export interface LocationStoreState {
   myTelemetry: DeviceTelemetry;
   peerTelemetry: DeviceTelemetry;
   isPeerViewingMe: boolean;
   isFocusingOnPeer: boolean;
+  focusedLocation: FocusedLocationTarget | null;
 
   updateMyTelemetry: (update: Partial<DeviceTelemetry>) => void;
   updatePeerTelemetry: (update: Partial<DeviceTelemetry>) => void;
   setPeerViewingMe: (isViewing: boolean) => void;
   setFocusingOnPeer: (isFocusing: boolean) => void;
+  setFocusedLocation: (target: FocusedLocationTarget | null) => void;
   reset: () => void;
 }
 
@@ -43,6 +52,7 @@ export const useLocationStore = create<LocationStoreState>((set) => ({
   peerTelemetry: { ...defaultTelemetry },
   isPeerViewingMe: false,
   isFocusingOnPeer: false,
+  focusedLocation: null,
 
   updateMyTelemetry: (update) =>
     set((state) => ({
@@ -72,11 +82,17 @@ export const useLocationStore = create<LocationStoreState>((set) => ({
       isFocusingOnPeer: isFocusing,
     })),
 
+  setFocusedLocation: (focusedLocation) =>
+    set(() => ({
+      focusedLocation,
+    })),
+
   reset: () =>
     set(() => ({
       myTelemetry: { ...defaultTelemetry },
       peerTelemetry: { ...defaultTelemetry },
       isPeerViewingMe: false,
       isFocusingOnPeer: false,
+      focusedLocation: null,
     })),
 }));

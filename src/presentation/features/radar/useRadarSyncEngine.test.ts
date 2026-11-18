@@ -317,5 +317,36 @@ describe('useRadarSyncEngine', () => {
       },
       800
     );
+
+    animateToRegion.mockClear();
+    act(() => {
+      useLocationStore.getState().setFocusedLocation({
+        latitude: 16.85,
+        longitude: 96.2,
+        title: 'Junction City',
+        note: 'Waiting here',
+      });
+    });
+
+    expect(animateToRegion).toHaveBeenCalledWith(
+      {
+        latitude: 16.85,
+        longitude: 96.2,
+        latitudeDelta: 0.008,
+        longitudeDelta: 0.008,
+      },
+      700
+    );
+    expect(hook.result.current.state.focusedLocation).toEqual({
+      latitude: 16.85,
+      longitude: 96.2,
+      title: 'Junction City',
+      note: 'Waiting here',
+    });
+
+    act(() => {
+      hook.result.current.actions.clearFocusedLocation();
+    });
+    expect(hook.result.current.state.focusedLocation).toBeNull();
   });
 });

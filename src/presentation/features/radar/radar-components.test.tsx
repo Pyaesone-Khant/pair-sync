@@ -140,6 +140,7 @@ function buildSyncState(overrides?: Partial<RadarSyncEngineResult['state']>): Ra
       partnerAvatarUrl: undefined,
       partnerInitials: 'P',
       hasPartnerCoordinate: false,
+      focusedLocation: null,
       ...overrides,
     },
     actions: {
@@ -147,6 +148,7 @@ function buildSyncState(overrides?: Partial<RadarSyncEngineResult['state']>): Ra
       centerOnPartner: mockRefs.centerOnPartner,
       centerOnMe: mockRefs.centerOnMe,
       dismissBoundaryEvent: mockRefs.dismissBoundaryEvent,
+      clearFocusedLocation: vi.fn(),
     },
     meta: {
       mapRef: { current: null },
