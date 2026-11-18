@@ -1,9 +1,16 @@
 import { CiphertextEnvelope } from '@/domain/messaging/ciphertext-envelope';
+import {
+  encodeLocationShare,
+  type LocationSharePayload,
+} from '@/domain/messaging/location-share';
 import { Pair } from '@/domain/pairing/pair';
 import { GeographicCoordinate } from '@/domain/places/place';
 import { IMessageRepository } from '@/application/ports/repositories';
 import { ISignalingPort } from '@/application/ports/signaling';
-import { ChatMessageItem, format12HourTime } from '@/presentation/stores/chat-store';
+import {
+  buildChatMessageItem,
+  ChatMessageItem,
+} from '@/presentation/stores/chat-store';
 
 /**
  * Minimal use-case execution interface so outgoing chat orchestration stays testable in Node.
@@ -35,6 +42,15 @@ export interface DispatchLocationPingParams
 }
 
 /**
+ * Dependencies required to send an encrypted structured mini-map location card.
+ */
+export interface DispatchLocationShareParams
+  extends Omit<DispatchChatMessageParams, 'text'> {
+  location: LocationSharePayload;
+  note?: string;
+}
+
+/**
  * Formats a coordinate snapshot into a human-readable encrypted chat location ping.
  */
 export function formatLocationPingText(coordinate: GeographicCoordinate | null): string {
@@ -49,15 +65,14 @@ function buildOutgoingMessageItem(
   text: string,
   rawTimestamp: number
 ): ChatMessageItem {
-  return {
+  return buildChatMessageItem({
     id,
     sender: 'me',
-    text,
-    timestamp: format12HourTime(rawTimestamp),
+    plaintext: text,
     rawTimestamp,
     deliveryStatus: 'sent',
     isEncrypted: true,
-  };
+  });
 }
 
 async function sendFallbackEnvelope(
@@ -142,5 +157,25 @@ export async function dispatchLocationPing({
   return dispatchChatMessage({
     ...rest,
     text: formatLocationPingText(coordinate),
+  });
+}
+
+/**
+ * Encodes a resolved {@link LocationSharePayload} (with an optional user note) and sends it
+ * through the encrypted chat pipeline so recipients render a rich mini-map content card.
+ */
+export async function dispatchLocationShare({
+  location,
+  note,
+  ...rest
+}: DispatchLocationShareParams): Promise<ChatMessageItem | null> {
+  const encoded = encodeLocationShare({
+    ...location,
+    note,
+  });
+
+  return dispatchChatMessage({
+    ...rest,
+    text: encoded,
   });
 }

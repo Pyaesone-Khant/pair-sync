@@ -2,6 +2,11 @@ import { create } from 'zustand';
 import { getDatabaseClient } from '../../infrastructure/database/database-client';
 import { getSignalingChannel } from '../../infrastructure/network/supabase-signaling-channel';
 import { CiphertextEnvelope } from '../../domain/messaging/ciphertext-envelope';
+import {
+  formatLocationShareSummary,
+  LocationSharePayload,
+  parseLocationShare,
+} from '../../domain/messaging/location-share';
 import { ReceiveMessageUseCase } from '../../application/use-cases/receive-message.usecase';
 import { MessageAckPayload } from '../../application/ports/signaling';
 import { usePairStore } from './pair-store';
@@ -12,10 +17,39 @@ export interface ChatMessageItem {
   id: string;
   sender: 'me' | 'partner';
   text: string;
+  location?: LocationSharePayload;
   timestamp: string;
   rawTimestamp: number;
   deliveryStatus: MessageDeliveryStatus;
   isEncrypted: boolean;
+}
+
+/**
+ * Hydrates a {@link ChatMessageItem} from decrypted plaintext, extracting any structured
+ * location card payload while preserving a concise readable fallback text string.
+ */
+export function buildChatMessageItem(params: {
+  id: string;
+  sender: 'me' | 'partner';
+  plaintext: string;
+  rawTimestamp: number;
+  deliveryStatus: MessageDeliveryStatus;
+  isEncrypted?: boolean;
+}): ChatMessageItem {
+  const location = parseLocationShare(params.plaintext);
+  const item: ChatMessageItem = {
+    id: params.id,
+    sender: params.sender,
+    text: location ? formatLocationShareSummary(location) : params.plaintext,
+    timestamp: format12HourTime(params.rawTimestamp),
+    rawTimestamp: params.rawTimestamp,
+    deliveryStatus: params.deliveryStatus,
+    isEncrypted: params.isEncrypted ?? true,
+  };
+  if (location) {
+    item.location = location;
+  }
+  return item;
 }
 
 /**
@@ -76,15 +110,16 @@ export const useChatStore = create<ChatStoreState>((set, get) => ({
             : item.envelope.ciphertext;
         }
 
-        mapped.push({
-          id: item.envelope.id,
-          sender: isMe ? 'me' : 'partner',
-          text,
-          timestamp: format12HourTime(item.envelope.timestamp),
-          rawTimestamp: item.envelope.timestamp,
-          deliveryStatus: item.deliveryStatus,
-          isEncrypted: true,
-        });
+        mapped.push(
+          buildChatMessageItem({
+            id: item.envelope.id,
+            sender: isMe ? 'me' : 'partner',
+            plaintext: text,
+            rawTimestamp: item.envelope.timestamp,
+            deliveryStatus: item.deliveryStatus,
+            isEncrypted: true,
+          })
+        );
       }
 
       set({
@@ -196,15 +231,14 @@ export const useChatStore = create<ChatStoreState>((set, get) => ({
       await getSignalingChannel().sendMessageAck(ack);
     }
 
-    const newMsg: ChatMessageItem = {
+    const newMsg = buildChatMessageItem({
       id: envelope.id,
       sender: 'partner',
-      text: plaintext,
-      timestamp: format12HourTime(envelope.timestamp),
+      plaintext,
       rawTimestamp: envelope.timestamp,
       deliveryStatus: 'delivered',
       isEncrypted: true,
-    };
+    });
 
     set((state) => ({
       unreadCount: isRead ? state.unreadCount : state.unreadCount + 1,

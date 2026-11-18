@@ -5,8 +5,10 @@ import { format12HourTime } from '@/presentation/stores/chat-store';
 import {
   dispatchChatMessage,
   dispatchLocationPing,
+  dispatchLocationShare,
   formatLocationPingText,
 } from '@/presentation/features/chat/chat-sender';
+import { encodeLocationShare } from '@/domain/messaging/location-share';
 
 function createActivePair(): Pair {
   return new Pair({
@@ -145,6 +147,58 @@ describe('chat-sender', () => {
     expect(item?.text).toBe('📍 Live Location: 16.8052°, 96.1561°');
     expect(saveEnvelope).toHaveBeenCalledTimes(1);
     expect(sendEnvelope).toHaveBeenCalledTimes(1);
+    expect(addOutgoingMessage).toHaveBeenCalledWith(item);
+  });
+
+  it('encodes structured location share payloads with optional note and hydrates ChatMessageItem.location', async () => {
+    const saveEnvelope = vi.fn().mockResolvedValue(undefined);
+    const sendEnvelope = vi.fn().mockResolvedValue(undefined);
+    const addOutgoingMessage = vi.fn();
+
+    const baseLocation = {
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Home',
+      subtitle: 'Pyay Road · ±10m',
+      placeId: 'place-home',
+      placeIcon: 'home',
+      capturedAt: 1700000400000,
+    };
+
+    const expectedEncoded = encodeLocationShare({
+      ...baseLocation,
+      note: 'Waiting outside',
+    });
+
+    const envelope = new CiphertextEnvelope({
+      id: 'env-loc-1',
+      senderDeviceId: 'dev-local',
+      recipientDeviceId: 'dev-peer',
+      iv: '123456789012',
+      ciphertext: 'cipher',
+      sequenceNumber: 8,
+      ratchetPublicKey: 'pub',
+      timestamp: 1700000401000,
+    });
+    const sendUseCase = { execute: vi.fn().mockResolvedValue(envelope) };
+
+    const item = await dispatchLocationShare({
+      location: baseLocation,
+      note: '  Waiting outside  ',
+      activePair: createActivePair(),
+      nextSequenceNumber: 8,
+      sendUseCase,
+      messageRepo: { saveEnvelope },
+      signalingPort: { sendEnvelope },
+      addOutgoingMessage,
+    });
+
+    expect(sendUseCase.execute).toHaveBeenCalledWith(expectedEncoded);
+    expect(item?.text).toBe('📍 Home — Waiting outside');
+    expect(item?.location).toEqual({
+      ...baseLocation,
+      note: 'Waiting outside',
+    });
     expect(addOutgoingMessage).toHaveBeenCalledWith(item);
   });
 });

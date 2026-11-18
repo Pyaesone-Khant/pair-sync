@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
 import { useChatStore, format12HourTime } from './chat-store';
+import { encodeLocationShare } from '../../domain/messaging/location-share';
 import { DatabaseClient } from '../../infrastructure/database/database-client';
 import { CiphertextEnvelope } from '../../domain/messaging/ciphertext-envelope';
 import { Pair, PairStatus } from '../../domain/pairing/pair';
@@ -160,5 +161,52 @@ describe('useChatStore (Unread Counting & Read Receipts)', () => {
     });
 
     expect(useChatStore.getState().messages[0].deliveryStatus).toBe('read');
+  });
+
+  it('hydrates structured location share payloads cleanly on incoming messages and SQLite init reload', async () => {
+    const encodedLocation = encodeLocationShare({
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Home',
+      subtitle: 'Kamayut, Yangon · ±10m',
+      note: 'Waiting by the gate',
+      placeId: 'place-home',
+      placeIcon: 'home',
+      capturedAt: 1710000000000,
+    });
+
+    const envelope = new CiphertextEnvelope({
+      id: 'msg-loc-1',
+      senderDeviceId: 'dev-bob',
+      recipientDeviceId: 'dev-alice',
+      iv: 'aXYz',
+      ciphertext: `plain:${encodedLocation}`,
+      sequenceNumber: 3,
+      ratchetPublicKey: 'pub-key',
+      timestamp: 1710000005000,
+    });
+
+    await useChatStore.getState().handleIncomingEnvelope(envelope);
+
+    const liveMsg = useChatStore.getState().messages[0];
+    expect(liveMsg.text).toBe('📍 Home — Waiting by the gate');
+    expect(liveMsg.location).toEqual({
+      latitude: 16.8052,
+      longitude: 96.1561,
+      title: 'Home',
+      subtitle: 'Kamayut, Yangon · ±10m',
+      note: 'Waiting by the gate',
+      placeId: 'place-home',
+      placeIcon: 'home',
+      capturedAt: 1710000000000,
+    });
+
+    // Reload from SQLite via init()
+    useChatStore.getState().reset();
+    await useChatStore.getState().init();
+
+    const reloadedMsg = useChatStore.getState().messages[0];
+    expect(reloadedMsg.text).toBe('📍 Home — Waiting by the gate');
+    expect(reloadedMsg.location).toEqual(liveMsg.location);
   });
 });
