@@ -296,4 +296,105 @@ describe('ChatContext / ChatViewProvider', () => {
 
     view.unmount();
   });
+
+  it('auto-scrolls on content size change when near bottom, suppresses partner scroll when scrolled up, and forces scroll on outgoing send', () => {
+    const capturedView: { current: ReturnType<typeof useChatView> | null } = { current: null };
+
+    function Probe() {
+      capturedView.current = useChatView();
+      return null;
+    }
+
+    const view = renderComponent(
+      <ChatViewProvider>
+        <Probe />
+      </ChatViewProvider>
+    );
+
+    const scrollToEndMock = vi.fn();
+    if (capturedView.current) {
+      capturedView.current.meta.flatListRef.current = {
+        scrollToEnd: scrollToEndMock,
+      } as never;
+    }
+
+    // Hydrate initial thread -> content size change anchors non-animatedly at bottom
+    act(() => {
+      useChatStore.setState({
+        messages: [
+          {
+            id: 'm1',
+            sender: 'partner',
+            text: 'First',
+            timestamp: '10:00 AM',
+            rawTimestamp: 1000,
+            deliveryStatus: 'read',
+            isEncrypted: true,
+          },
+        ],
+      });
+    });
+
+    act(() => {
+      capturedView.current?.actions.handleThreadContentSizeChange();
+    });
+    expect(scrollToEndMock).toHaveBeenCalledWith({ animated: false });
+    scrollToEndMock.mockClear();
+
+    // Simulate user scrolling far up to read history
+    act(() => {
+      capturedView.current?.actions.handleThreadScrollBeginDrag();
+      capturedView.current?.actions.handleThreadScroll({
+        contentOffsetY: 100,
+        layoutHeight: 600,
+        contentHeight: 2000,
+      });
+    });
+
+    // Partner sends a message -> content size change MUST NOT hijack scrolled-up position
+    act(() => {
+      useChatStore.setState((prev) => ({
+        messages: [
+          ...prev.messages,
+          {
+            id: 'm2',
+            sender: 'partner',
+            text: 'Incoming while reading history',
+            timestamp: '10:01 AM',
+            rawTimestamp: 2000,
+            deliveryStatus: 'delivered',
+            isEncrypted: true,
+          },
+        ],
+      }));
+    });
+    act(() => {
+      capturedView.current?.actions.handleThreadContentSizeChange();
+    });
+    expect(scrollToEndMock).not.toHaveBeenCalled();
+
+    // User sends their own message -> MUST force animated scroll on content size change
+    act(() => {
+      useChatStore.setState((prev) => ({
+        messages: [
+          ...prev.messages,
+          {
+            id: 'm3',
+            sender: 'me',
+            text: 'Reply from me',
+            timestamp: '10:02 AM',
+            rawTimestamp: 3000,
+            deliveryStatus: 'sent',
+            isEncrypted: true,
+          },
+        ],
+      }));
+    });
+    act(() => {
+      capturedView.current?.actions.handleThreadContentSizeChange();
+    });
+    expect(scrollToEndMock).toHaveBeenCalledWith({ animated: true });
+
+    view.unmount();
+  });
 });

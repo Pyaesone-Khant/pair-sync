@@ -1,5 +1,12 @@
 import React, { memo, useCallback } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { DesignTokens } from '@/constants/theme';
 import { ChatMessageItem } from '@/presentation/stores/chat-store';
@@ -44,6 +51,18 @@ export const ChatThread = memo(function ChatThread() {
     [actions.openLocationCardActions]
   );
 
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
+      actions.handleThreadScroll({
+        contentOffsetY: contentOffset.y,
+        layoutHeight: layoutMeasurement.height,
+        contentHeight: contentSize.height,
+      });
+    },
+    [actions.handleThreadScroll]
+  );
+
   return (
     <FlatList
       ref={meta.flatListRef}
@@ -53,6 +72,10 @@ export const ChatThread = memo(function ChatThread() {
       keyboardDismissMode="interactive"
       contentContainerStyle={styles.messageList}
       showsVerticalScrollIndicator={false}
+      scrollEventThrottle={16}
+      onScroll={handleScroll}
+      onScrollBeginDrag={actions.handleThreadScrollBeginDrag}
+      onContentSizeChange={actions.handleThreadContentSizeChange}
       ListEmptyComponent={<EmptyThreadView />}
       renderItem={renderMessage}
     />

@@ -26,6 +26,11 @@ import {
   dispatchLocationShare,
   MessageSendExecutor,
 } from '@/presentation/features/chat/chat-sender';
+import {
+  decideAutoScroll,
+  isScrollNearBottom,
+  type ScrollViewportMetrics,
+} from '@/presentation/features/chat/chat-scroll';
 import { openInExternalMaps } from '@/presentation/features/chat/location-navigation';
 import { useChatKeyboardClearance } from '@/presentation/features/chat/useChatKeyboardClearance';
 
@@ -65,6 +70,9 @@ export interface ChatViewActions {
   initiateVideoCall: () => void;
   openPairing: () => void;
   scrollToEnd: () => void;
+  handleThreadScroll: (metrics: ScrollViewportMetrics) => void;
+  handleThreadScrollBeginDrag: () => void;
+  handleThreadContentSizeChange: () => void;
 }
 
 /**
@@ -177,26 +185,68 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
   const messages = useChatStore((state) => state.messages);
   const { initiateAudioCall, initiateVideoCall } = useInitiateCall(signalingChannel);
 
-  const scrollToEnd = useCallback(() => {
-    flatListRef.current?.scrollToEnd({ animated: true });
+  const messagesLengthRef = useRef(messages.length);
+  messagesLengthRef.current = messages.length;
+  const isNearBottomRef = useRef(true);
+  const hasCompletedInitialScrollRef = useRef(false);
+  const pendingForceScrollRef = useRef(false);
+  const prevMessageCountRef = useRef(messages.length);
+  const prevLastMessageIdRef = useRef<string | null>(messages[messages.length - 1]?.id ?? null);
+
+  const executeScrollToEnd = useCallback((animated: boolean) => {
+    flatListRef.current?.scrollToEnd({ animated });
   }, []);
+
+  const scrollToEnd = useCallback(() => {
+    isNearBottomRef.current = true;
+    hasCompletedInitialScrollRef.current = true;
+    executeScrollToEnd(true);
+  }, [executeScrollToEnd]);
+
+  const handleKeyboardShow = useCallback(() => {
+    const decision = decideAutoScroll({
+      reason: 'keyboard_show',
+      messageCount: messagesLengthRef.current,
+      isNearBottom: isNearBottomRef.current,
+      hasCompletedInitialScroll: hasCompletedInitialScrollRef.current,
+    });
+    if (decision.shouldScroll) {
+      executeScrollToEnd(decision.animated);
+    }
+  }, [executeScrollToEnd]);
 
   const { composerBottomPadding } = useChatKeyboardClearance({
     bottomInset: insets.bottom,
-    onKeyboardShow: scrollToEnd,
+    onKeyboardShow: handleKeyboardShow,
   });
 
-  // Mark messages read and broadcast focus presence while tab is focused.
+  // Mark messages read, hydrate stored thread, and re-anchor at bottom on tab focus.
   useFocusEffect(
     useCallback(() => {
+      isNearBottomRef.current = true;
       loadPair();
       useChatStore.getState().init();
       useChatStore.getState().setChatFocused(true);
 
+      const decision = decideAutoScroll({
+        reason: 'init_or_focus',
+        messageCount: messagesLengthRef.current,
+        isNearBottom: true,
+        hasCompletedInitialScroll: hasCompletedInitialScrollRef.current,
+      });
+
+      const timer = decision.shouldScroll
+        ? setTimeout(() => {
+            hasCompletedInitialScrollRef.current = true;
+            executeScrollToEnd(decision.animated);
+          }, 50)
+        : null;
+
       return () => {
+        if (timer) clearTimeout(timer);
         useChatStore.getState().setChatFocused(false);
       };
-    }, [loadPair])
+    }, [loadPair, executeScrollToEnd])
   );
 
   // Maintain active SendMessageUseCase instance matching the bonded Partner.
@@ -209,14 +259,87 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
     }
   }, [activePair, signalingChannel]);
 
-  // Auto-scroll when message count grows.
+  const lastMessage = messages[messages.length - 1];
+  const lastMessageId = lastMessage?.id ?? null;
+  const lastMessageSender = lastMessage?.sender ?? null;
+
+  // Auto-scroll smartly on new messages: always on my sends / initial load, only when near bottom for incoming.
   useEffect(() => {
-    if (messages.length === 0) return;
+    const prevCount = prevMessageCountRef.current;
+    const prevLastId = prevLastMessageIdRef.current;
+    prevMessageCountRef.current = messages.length;
+    prevLastMessageIdRef.current = lastMessageId;
+
+    if (messages.length === 0) {
+      hasCompletedInitialScrollRef.current = false;
+      isNearBottomRef.current = true;
+      return;
+    }
+
+    const appended = messages.length > prevCount || lastMessageId !== prevLastId;
+    if (!appended) return;
+
+    const reason =
+      prevCount === 0
+        ? 'init_or_focus'
+        : lastMessageSender === 'me'
+          ? 'outgoing_message'
+          : 'incoming_message';
+
+    if (reason === 'outgoing_message') {
+      isNearBottomRef.current = true;
+      pendingForceScrollRef.current = true;
+    }
+
+    const decision = decideAutoScroll({
+      reason,
+      messageCount: messages.length,
+      isNearBottom: isNearBottomRef.current,
+      hasCompletedInitialScroll: hasCompletedInitialScrollRef.current,
+    });
+
+    if (!decision.shouldScroll) return;
+
     const timer = setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 150);
+      hasCompletedInitialScrollRef.current = true;
+      executeScrollToEnd(decision.animated);
+    }, 60);
     return () => clearTimeout(timer);
-  }, [messages.length]);
+  }, [messages.length, lastMessageId, lastMessageSender, executeScrollToEnd]);
+
+  const handleThreadScrollBeginDrag = useCallback(() => {
+    hasCompletedInitialScrollRef.current = true;
+  }, []);
+
+  const handleThreadScroll = useCallback((metrics: ScrollViewportMetrics) => {
+    if (!hasCompletedInitialScrollRef.current) return;
+    isNearBottomRef.current = isScrollNearBottom(metrics);
+  }, []);
+
+  const handleThreadContentSizeChange = useCallback(() => {
+    const count = messagesLengthRef.current;
+    if (count === 0) return;
+
+    if (pendingForceScrollRef.current) {
+      pendingForceScrollRef.current = false;
+      isNearBottomRef.current = true;
+      hasCompletedInitialScrollRef.current = true;
+      executeScrollToEnd(true);
+      return;
+    }
+
+    const decision = decideAutoScroll({
+      reason: 'content_size_change',
+      messageCount: count,
+      isNearBottom: isNearBottomRef.current,
+      hasCompletedInitialScroll: hasCompletedInitialScrollRef.current,
+    });
+
+    if (decision.shouldScroll) {
+      hasCompletedInitialScrollRef.current = true;
+      executeScrollToEnd(decision.animated);
+    }
+  }, [executeScrollToEnd]);
 
   const refreshLocationDraft = useCallback(async (): Promise<void> => {
     const requestId = ++draftRequestIdRef.current;
@@ -367,6 +490,9 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
         initiateVideoCall: initiateVideoCallAction,
         openPairing,
         scrollToEnd,
+        handleThreadScroll,
+        handleThreadScrollBeginDrag,
+        handleThreadContentSizeChange,
       },
       meta: {
         flatListRef,
@@ -396,6 +522,9 @@ export function ChatViewProvider({ children }: { children: React.ReactNode }) {
       initiateVideoCallAction,
       openPairing,
       scrollToEnd,
+      handleThreadScroll,
+      handleThreadScrollBeginDrag,
+      handleThreadContentSizeChange,
       insets.bottom,
     ]
   );
